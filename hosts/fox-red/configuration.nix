@@ -53,8 +53,9 @@
 #                      Site administration -> Actions -> Runners. Only used to
 #                      register once; the runner keeps its own credentials.
 
-{ config, pkgs, lib, ... }:
+{ config, pkgs, lib, inputs, ... }:
 let
+  unstable = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system};
   # Every file in secrets/, each decrypted to /run/secrets/<name>.
   secretNames = [
     "storagebox-creds"
@@ -204,13 +205,16 @@ in
   };
 
   # NetBird client, joined to NetBird's hosted control plane. Nothing of
-  # NetBird's server side runs here.
+  # NetBird's server side runs here. The client comes from nixos-unstable
+  # (see flake.nix), the same as on the laptop and desktop.
   #
   # Enrols itself on first start with the one-time setup key, then keeps its
   # identity in /var/lib/netbird, so later starts never need the key again.
   # The service, command and interface are all plain "netbird" / wt0:
   #   netbird status
-  # UDP 51820 is opened so peers can connect directly instead of relaying.
+  # The client listens on UDP 51820 for direct peer connections.
+  services.netbird.package = unstable.netbird;
+
   services.netbird.clients.netbird = {
     port = 51820;
     interface = "wt0";
@@ -219,6 +223,69 @@ in
       setupKeyFile = config.sops.secrets."netbird-setup-key".path;
     };
   };
+
+############################################################################
+  # Syncthing (Minecraft instances)
+  ############################################################################
+
+  # The always-on copy of Prism Launcher's instances, so the laptop and the
+  # desktop sync through fox-red even when they are never on at the same
+  # time. Same folder, same rules as home/desktop/syncthing.nix; devices are
+  # in lib/syncthing.nix.
+  #
+  # fox-red only accepts: the laptop and desktop dial its NetBird address,
+  # and it dials nobody (every peer is "dynamic" here, whatever address
+  # lib/syncthing.nix gives it). Two machines dialling each other at once
+  # breaks the connection, see the note at the top of lib/syncthing.nix.
+  #
+  # Runs as the syncthing system user; the files are in
+  # /var/lib/syncthing/minecraft-instances. Nothing plays here, so nothing
+  # changes here: it only passes on what the others send.
+  # Web UI: ssh -L 8384:localhost:8384 fox-red, then http://localhost:8384.
+  # Logs: journalctl -u syncthing
+  services.syncthing =
+    let
+      peers = lib.filterAttrs (name: d: name != "fox-red" && d.id != "")
+        (import ../../lib/syncthing.nix);
+    in
+    {
+      enable = true;
+      # GUI on localhost only (the default); no ports opened by the module.
+      guiAddress = "127.0.0.1:8384";
+      openDefaultPorts = false;
+
+      overrideDevices = true;
+      overrideFolders = true;
+
+      settings = {
+        devices = lib.mapAttrs (_: d: {
+          id = d.id;
+          addresses = [ "dynamic" ];
+        }) peers;
+
+        folders.minecraft-instances = {
+          id = "minecraft-instances";
+          label = "Minecraft instances";
+          path = "${config.services.syncthing.dataDir}/minecraft-instances";
+          devices = lib.attrNames peers;
+          versioning = {
+            type = "simple";
+            params.keep = "5";
+          };
+        };
+
+        options = {
+          localAnnounceEnabled = false;
+          globalAnnounceEnabled = false;
+          relaysEnabled = false;
+          natEnabled = false;
+          urAccepted = -1;
+        };
+      };
+    };
+
+  # Syncthing's sync port, open to NetBird peers only.
+  networking.firewall.interfaces.wt0.allowedTCPPorts = [ 22000 ];
 
   ############################################################################
   # Kernel hardening
@@ -1018,7 +1085,7 @@ in
     # lib.fakeHash, build once, and copy the "got:" hash from the error.
     package = pkgs.caddy.withPlugins {
       plugins = [ "github.com/caddy-dns/njalla@v1.0.0" ];
-      hash = "sha256-w8TGwmQHx9uTGQExZ8nAkH1jWnMXU0aUf73/9ZdHMOI=";
+      hash = "sha256-FNu+XhEMLr4wWfo+iSoWlxbSurmvPjphU6yTQYd/s3c=";
     };
 
     virtualHosts = {
@@ -1276,11 +1343,18 @@ in
       # The config as last deployed (deploy.sh copies it here), secrets still
       # encrypted. A copy that does not depend on the workstation or Codeberg.
       "/home/arlo/fox-red"
+      # The synced Minecraft instances (worlds, mods, configs). Read from the
+      # Syncthing folder's own setting, so the two can't point at different
+      # places.
+      config.services.syncthing.settings.folders.minecraft-instances.path
     ];
     exclude = [
       "/var/lib/navidrome/cache"
       "/var/lib/forgejo/data/tmp"
       "/var/lib/forgejo/log"
+      # Syncthing's own copies of changed and deleted files. restic's nightly
+      # snapshots already keep the history, so these would only be stored twice.
+      "${config.services.syncthing.settings.folders.minecraft-instances.path}/.stversions"
     ];
     # Moved earlier so the worst-case start (01:50) leaves over an hour before
     # the 03:00 upgrade window. The old 02:00 + 30m jitter was one slow run
