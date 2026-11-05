@@ -16,5 +16,7 @@
   # Its own Scaleway API key: fox-amber-s3-* in secrets.yaml.
   fox.backup.s3SecretPrefix = "fox-amber-";
 
+  programs.nix-ld.enable = true;
+
   system.stateVersion = "26.05";
 }
