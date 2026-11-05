@@ -4,9 +4,9 @@
 # bucket (S3-compatible, Paris region).
 #
 # Needs these keys in secrets.yaml (edited via sops), where <prefix> is the
-# host's fox.backup.s3SecretPrefix (e.g. "fox-blue-"):
+# host's fox.backup.s3SecretPrefix (e.g. "fox-amber-"):
 #   restic-password                - repository encryption password, shared by
-#                                    every host (also kept in Bitwarden)
+#                                    by the personal hosts (also in Bitwarden)
 #   <prefix>s3-access-key-id       - that host's Scaleway API access key
 #   <prefix>s3-secret-access-key   - that host's Scaleway API secret key
 # Per-host settings are in modules/options.nix.
@@ -117,9 +117,9 @@ lib.mkIf cfg.enable {
       Restart = "on-failure";
       RestartSec = "10min";
 
-      # Stamp the time of each successful run, for the lock screen's backup
-      # chip (lockscreen.nix). ExecStartPost only runs if backup and prune
-      # both succeeded. /var/lib/restic-status is persisted in
+      # Stamp the time of each successful run, for the bar's backup item
+      # (home/desktop/quickshell/StatusItems.qml). ExecStartPost only runs
+      # if backup and prune both succeeded. /var/lib/restic-status is persisted in
       # modules/impermanence.nix, so the stamp survives the root wipe at boot.
       StateDirectory = "restic-status";
       StateDirectoryMode = "0755";
