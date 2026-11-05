@@ -61,15 +61,13 @@ in
     remotePlay.openFirewall = false;
   };
 
+  # The GPG key's passphrase is random and only stored age-encrypted to the
+  # YubiKeys (and a recovery key in Bitwarden). One touch at login hands it
+  # to the agent for the session: home/desktop/gpg-unlock.nix.
   programs.gnupg.agent = {
     enable = true;
     enableSSHSupport = false; # Bitwarden owns SSH_AUTH_SOCK
-    settings = {
-      # Asked once, then remembered for 8 hours (with or without the YubiKey).
-      # The unlocked key stays in RAM that long; a power-off clears it.
-      default-cache-ttl = 28800;
-      max-cache-ttl = 28800;
-    };
+    settings.allow-preset-passphrase = "";  # a flag; `true` renders as an argument gpg rejects
   };
 
   programs.appimage = {

@@ -49,28 +49,27 @@ in
 
   # PAM services
   # hyprlock: touch yak-olive to unlock (u2f is "sufficient", same as sudo).
-  # Typing your password still works as a fallback, and a typed password
-  # also unlocks GPG via pam_gnupg. A touch can't unlock GPG, so after a
-  # touch unlock, pass / Bitwarden ask for the GPG passphrase themselves.
+  # Typing your password still works as a fallback. GPG is unlocked by the
+  # YubiKey's card PIN, not the login password (desktop/programs.nix).
   # (The u2f and sudo settings themselves are in core/hardening.nix.)
   security.pam.services.hyprlock = {
     u2fAuth = true;
-    gnupg.enable = true;
-    # After a resume from suspend the touch is skipped and only the password
-    # works, until that unlock (modules/hardware/laptop.nix sets the flag,
-    # helpers.nix clears it). The check fails -> pam skips the u2f line.
-    rules.auth.password-only = {
+    # A touch only works in the first 10 minutes of a lock, and never after a
+    # resume from suspend; otherwise only the password. The lock start time
+    # and the flag are written by home/desktop/lock-screen.nix and
+    # modules/hardware/laptop.nix. The check fails -> pam skips the u2f line.
+    rules.auth.touch-window = {
       order = config.security.pam.services.hyprlock.rules.auth.u2f.order - 100;
       control = "[success=ignore default=1]";
       modulePath = "${pkgs.linux-pam}/lib/security/pam_exec.so";
       args = [ "quiet" "${pkgs.writeShellScript "touch-allowed" ''
-        [ ! -e "/run/user/$(${pkgs.coreutils}/bin/id -u "$PAM_USER")/password-only" ]
+        PATH=${pkgs.coreutils}/bin
+        run=/run/user/$(id -u "$PAM_USER")
+        [ ! -e "$run/password-only" ] || exit 1
+        at=$(cat "$run/locked-at" 2>/dev/null) || exit 1
+        [ $(( $(date +%s) - at )) -le 600 ]
       ''}" ];
     };
   };
-  # A password typed at tuigreet unlocks GPG too. (The boot-time automatic
-  # login types none, so there the hyprlock unlock does it.)
-  security.pam.services.greetd.gnupg.enable = true;
-
   environment.sessionVariables = sessionVars;
 }

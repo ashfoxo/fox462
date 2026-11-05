@@ -23,9 +23,8 @@ let
     ".local/share/sandboxes/signal"
     ".local/share/sandboxes/librewolf"
     ".local/share/sandboxes/telegram" ".local/share/sandboxes/vesktop"   # their logins only; the rest is in RAM
-    ".local/share/sandboxes/webapp-ente" ".local/share/sandboxes/webapp-tuta"
     ".local/share/sandboxes/webapp-claude" ".local/share/sandboxes/webapp-elk"
-    ".local/share/sandboxes/webapp-gmail" ".local/share/sandboxes/webapp-messages"
+    ".local/share/sandboxes/webapp-messages"
     ".local/share/sandboxes/webapp-appletv" ".local/share/sandboxes/webapp-spotify"
     ".local/share/sandboxes/prismlauncher"   # Minecraft worlds, synced by syncthing.nix
     ".local/share/whisper"                   # voice note speech model (public download)
@@ -36,6 +35,10 @@ let
     ".config/Notesnook"
     ".config/Typora"
     ".config/VSCodium" ".vscode-oss"
+    # Claude Code: chats, memory, settings and login. CLAUDE_CONFIG_DIR
+    # (lib/session-vars.nix) moves .claude.json in here too. Chat history and
+    # the login token are on disk by choice (see AUDIT.md C6 for the trade-off).
+    ".claude"
     ".config/libreoffice"
     ".config/darktable"
     ".local/share/kdenlive"
