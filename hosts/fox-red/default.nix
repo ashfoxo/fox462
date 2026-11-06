@@ -2,16 +2,9 @@
 # sops keys (.sops.yaml here), and is deployed from the laptop with
 # ./deploy.sh fox-red. What it runs is the list of services below.
 #
-# All timers are UTC. Local is EST/EDT, so subtract 5 or 4.
-#
-# Nightly order, deliberately non-overlapping:
-#   01:00        postgres dump (HOST instance only, i.e. miniflux)
-#   01:30-01:50  restic offsite backup, which first dumps Postgres and SQLite
-#   02:10-02:25  music ingest: Filen -> beets -> Navidrome
-#   03:00-05:00  autoUpgrade -- PAUSED for the rebuild, see Upgrades below
-#   05:30        similar-songs check: Navidrome -> AudioMuse plugin
-#   Sun 06:00    music stack update: Navidrome, AudioMuse, plugin together
-{ config, pkgs, lib, inputs, ... }:
+# All timers are UTC (local is EST/EDT: subtract 5 or 4). The nightly order
+# is in README.md, "Nightly schedule".
+{ ... }:
 {
   imports = [
     ./hardware-configuration.nix
@@ -36,7 +29,6 @@
   fox.server = {
     domain = "arlofox.net";               # blog, Git
     privateDomain = "emberfox.net";       # NetBird-only sites
-    ssh.allowUsers = [ "arlo" ];          # Forgejo adds its own
     backup.repository = "s3:https://s3.fr-par.scw.cloud/bagger-red";
   };
 
@@ -49,16 +41,10 @@
 
   networking.hostName = "fox-red";
 
-  # arlo's password lives in /etc/shadow, set with passwd, and is NOT captured
-  # by the restic paths below. A bare-metal restore produces an account that
-  # cannot sudo until you reset it from a console.
-  users.users.arlo = {
-    isNormalUser = true;
-    extraGroups = [ "wheel" ];
-    openssh.authorizedKeys.keys = [
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIB/Hsbetd/RG8hDEsngAOd5BfOn2/xLbP5Gm8P1ZViB7"
-    ];
-  };
+  # This server's own Bitwarden key, "fox-red - main" (the rest: server/base.nix).
+  users.users.arlo.openssh.authorizedKeys.keys = [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOTGiuFvi1cEpBHjp5KXTf4r5ElMoo+YTgqbQx82r2CB"
+  ];
 
   ############################################################################
   # Upgrades

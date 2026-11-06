@@ -1,8 +1,4 @@
-{ pkgs, inputs, ... }:
-let
-  # NetBird runs from nixos-unstable (see flake.nix); the rest stays on stable.
-  unstable = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system};
-in
+{ pkgs, ... }:
 {
   ##### Networking #####
   networking.networkmanager.enable = true;
@@ -12,7 +8,7 @@ in
   networking.firewall.enable = true;
   # wt0 is not trusted. Peers get only the ports opened per port on wt0:
   # just Syncthing's 22000 (below). Everything else this
-  # machine does over NetBird is outbound (send/fetch, Navidrome, Miniflux).
+  # machine does over NetBird is outbound (Syncthing, Navidrome, Miniflux).
   # To allow more: networking.firewall.interfaces.wt0.allowedTCPPorts.
   networking.firewall.checkReversePath = "loose";
 
@@ -30,8 +26,6 @@ in
   # Routing is by destination: NetBird peers (*.netbird.cloud / 100.x) go out
   # wt0, everything else goes through Mullvad. Keep any nameserver group in the
   # NetBird dashboard non-primary so only peer names resolve through NetBird.
-  services.netbird.package = unstable.netbird;
-
   services.netbird.clients.wt0 = {
     port = 51820;
     interface = "wt0";
