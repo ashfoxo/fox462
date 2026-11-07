@@ -1,5 +1,5 @@
-// The bar: prompt, workspaces and scratchpads on the left; status, tray,
-// clock and power on the right.
+// The bar: prompt, workspaces and scratchpads on the left; now playing,
+// status, tray, clock and power on the right.
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
@@ -8,7 +8,7 @@ PanelWindow {
     id: bar
 
     // Which dropdown is open ("" for none). Its bar button gets the green
-    // fill: chat, hidden, power, vpn, netbird, backup, update, wifi, bt, vol.
+    // fill: chat, hidden, power, playing, vpn, netbird, backup, update, wifi, bt, vol.
     property string open: ""
     readonly property var monitor: Hyprland.monitorFor(screen)
 
@@ -35,6 +35,7 @@ PanelWindow {
     }
 
     Row {
+        id: leftSide
         anchors {
             left: parent.left
             leftMargin: 14
@@ -57,15 +58,40 @@ PanelWindow {
             top: parent.top
         }
 
+        // Shown while something plays here or on your other devices, or is
+        // paused here. The title gets whatever space is free between the
+        // left side and the status (at most 400px) and is cut with "…".
+        BarButton {
+            id: playing
+
+            visible: Playing.label !== ""
+            icon: "\u{F075A}"
+            text: Playing.label
+            // 14 + 14 margins, 24 breathing room, 18 spacer, ~40 icon and padding.
+            maxTextWidth: Math.max(60, Math.min(400, bar.width - leftSide.width - status.width - tray.width - clock.width - power.width - 110))
+            color: Playing.playing ? Config.colors.fg : Config.colors.faint
+            iconColor: Playing.playing ? Config.colors.forest_text : Config.colors.faint
+            open: bar.open === "playing"
+            onClicked: bar.toggle("playing")
+        }
+        Item {
+            visible: playing.visible
+            width: 18
+            height: 1
+        }
+
         StatusItems {
+            id: status
             bar: bar
         }
 
         Tray {
+            id: tray
             bar: bar
         }
 
         BarButton {
+            id: clock
             text: Qt.formatTime(clockSource.date, "HH:mm")
             bold: true
             interactive: false
@@ -90,4 +116,5 @@ PanelWindow {
     }
 
     PowerMenu { bar: bar; anchorItem: power; name: "power" }
+    PlayingMenu { bar: bar; anchorItem: playing; name: "playing" }
 }
