@@ -87,8 +87,10 @@ in
   };
 
 
-  # This box is infrastructure, not backup: it holds only music, which is
-  # replaceable. seal is here because the Storage Box is reached across the
+  # This box is infrastructure, not backup: it holds music, podcasts and
+  # audiobooks (spoken.nix), all of which also live in Filen. Group-writable
+  # so Audiobookshelf, in the navidrome group, can save podcast episodes and
+  # uploads. seal is here because the Storage Box is reached across the
   # public internet on 445, and vers=3.1.1 alone signs the session without
   # encrypting the payload.
   fileSystems."/mnt/music" = {
@@ -101,8 +103,8 @@ in
       "cache=loose"
       "uid=navidrome"
       "gid=navidrome"
-      "file_mode=0644"
-      "dir_mode=0755"
+      "file_mode=0664"
+      "dir_mode=0775"
       "_netdev"
       "nofail"
     ];
@@ -158,6 +160,10 @@ in
           ND_ENABLETRANSCODING = "true";
           ND_TRANSCODINGCACHESIZE = "1GB";
           ND_ENABLEINSIGHTS = "false";
+          # Re-tagged or moved files otherwise linger as greyed-out "missing"
+          # ghost albums forever. Only on full scans, so a CIFS hiccup during
+          # an hourly scan can't wipe play counts and stars.
+          ND_SCANNER_PURGEMISSING = "full";
 
           # The AudioMuse plugin, /var/lib/navidrome/plugins/audiomuseai.ndp,
           # kept current by music-stack-update. Its URL and API token are set
