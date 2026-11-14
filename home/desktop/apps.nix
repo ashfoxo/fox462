@@ -66,8 +66,9 @@ in
 
     # --- Communication ------------------------------------------------------
     sandboxes.signal-desktop
-    sandboxes.telegram-desktop
-    sandboxes.vesktop          # Discord
+    sandboxes.element-desktop  # Matrix (fox-red)
+    sandboxes.telegram-desktop # calls only, RAM only
+    sandboxes.vesktop          # Discord calls only, RAM only
 
     # --- Media ---------------------------------------------------------------
     pkgs.feishin               # Navidrome music
