@@ -8,8 +8,7 @@
 -- Send each app to its workspace role. The terminal and file manager are
 -- deliberately not pinned: you want those on whatever workspace you're using.
 local workspaces = {
-    [2] = { "^librewolf$", "^Mullvad Browser$", "^fluent-reader$",
-            "^org\\.qutebrowser\\.qutebrowser$" },                          -- Web
+    [2] = { "^librewolf$", "^Mullvad Browser$", "^fluent-reader$" },     -- Web
     [3] = { "^codium$" },                                                      -- Dev
     [4] = { "^typora$", "^libreoffice-.*$" },                       -- Writing
     [5] = { "^zoom$" },                                                        -- Comms (chat apps are scratchpads)
@@ -77,4 +76,14 @@ hl.window_rule({
     match    = { class = "^$", title = "^$", xwayland = true, float = true,
                  fullscreen = false, pin = false },
     no_focus = true,
+})
+
+-- Windows from a VM (modules/vms.nix): the host's waypipe puts "[vm] " in front
+-- of every title, so the border colour says which VM drew the window, focused
+-- or not. Patterns must match the whole title, hence the trailing .*
+local c = require("arlo.palette")
+hl.window_rule({
+    name         = "vm-untrusted",
+    match        = { title = "^\\[untrusted\\] .*" },
+    border_color = c.rgb(c.rust_text) .. " " .. c.rgb(c.rust_text),
 })
