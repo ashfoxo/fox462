@@ -24,9 +24,7 @@ let
     { directory = ".config/Yubico"; mode = "0700"; }   # u2f_keys: sudo and lock screen with the key
 
     # --- Sandboxed apps that keep state (sandboxes.nix: state = "disk" / "logins") ---
-    ".local/share/sandboxes/signal"
     ".local/share/sandboxes/element"
-    ".local/share/sandboxes/librewolf"
     ".local/share/sandboxes/webapp-claude" ".local/share/sandboxes/webapp-elk"
     ".local/share/sandboxes/webapp-spotify"
     ".local/share/sandboxes/prismlauncher"   # Minecraft worlds, synced by syncthing.nix
@@ -53,7 +51,6 @@ let
     ".config/rclone"                         # the `filen` remote for `push` (home/desktop/push.nix)
     ".config/Electron"                       # Filen's IndexedDB (and any Electron app with the default name)
     ".local/share/Steam" ".steam"
-    ".zoom"
     ".config/chirp"
     ".local/share/direnv"                    # which .envrc files you allowed
     ".config/syncthing" ".local/state/syncthing"
