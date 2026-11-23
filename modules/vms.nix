@@ -28,7 +28,9 @@ let
       autoStop = true;
       apps = {
         terminal = [ "${pkgs.foot}/bin/foot" ];
-        mullvad-browser = [ (lib.getExe pkgs.mullvad-browser) ];
+        # No WebGL: with no GPU it renders in software, and Cloudflare's check
+        # then floods waypipe with frames until the VM runs out of memory.
+        mullvad-browser = [ (lib.getExe (pkgs.mullvad-browser.override { extraPrefs = ''lockPref("webgl.disabled", true);''; })) ];
       };
       launchers = [
         { app = "terminal"; label = "Terminal"; icon = "utilities-terminal"; }
@@ -738,7 +740,7 @@ in
       config = {
         imports = [ (guestBase "untrusted" vms.untrusted) ];
         # Not exactly 2048: qemu's microvm machine corrupts the initrd at that size.
-        microvm.mem = 2560; # MiB; Mullvad Browser, and foot's 512 MiB drawing buffer through waypipe
+        microvm.mem = 4096; # MiB; Mullvad Browser (OOM-killed at 2560), and foot's 512 MiB drawing buffer through waypipe
         # Out through sys-vpn (Mullvad); Mullvad's resolver through the tunnel.
         networking.interfaces.vpn-untrusted.ipv4.addresses = [ { address = linkAddr "vpn-untrusted" "b"; prefixLength = 30; } ];
         networking.defaultGateway = { address = linkAddr "vpn-untrusted" "a"; interface = "vpn-untrusted"; };
