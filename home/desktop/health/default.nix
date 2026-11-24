@@ -57,6 +57,7 @@ let
         --no-first-run --no-default-browser-check --password-store=basic &
       if ${build} "$dir/index.html.part" ${page} ${maplibreCss} ${maplibreJs} ${pmtilesJs} ${basemapsJs}; then
         mv "$dir/index.html.part" "$dir/index.html"
+        cp "$dir/index.html" "$HOME/personal-share/health.html"
       else
         rm -f "$dir/index.html.part"
         sed -e 's/ class="wait"//' -e '/http-equiv/d' ${loading} > "$dir/index.html"
