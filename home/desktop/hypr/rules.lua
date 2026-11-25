@@ -12,7 +12,7 @@ local workspaces = {
     [3] = { "^codium$" },                                                      -- Dev
     [4] = { "^typora$", "^libreoffice-.*$" },                       -- Writing
     [5] = { "^zoom$" },                                                        -- Comms (chat apps are scratchpads)
-    [6] = { "^darktable$", "^org\\.kde\\.kdenlive$" },                           -- Creative
+    [6] = { "^blender$", "^darktable$", "^org\\.kde\\.kdenlive$" },                           -- Creative
     [7] = { "^CHIRP$", "^WSJT-X$" },                                           -- Radio
     [8] = { "^steam$", "^org\\.prismlauncher\\.PrismLauncher$",
             "^org\\.jellyfin\\.JellyfinDesktop$" },                            -- Entertainment

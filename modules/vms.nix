@@ -564,6 +564,8 @@ in
         networking.firewall.interfaces.sysnet-portal = { allowedUDPPorts = [ 53 ]; allowedTCPPorts = [ 53 ]; };
 
         networking.networkmanager.enable = true;
+        # No DHCP "Wired connection N" on the links: they blocked the static profiles for 45 s at every start.
+        networking.networkmanager.settings.main.no-auto-default = "*";
         # Same as the host had: a different MAC address per network.
         networking.networkmanager.wifi.macAddress = "stable-ssid";
         # nmtui runs as `user`; this group may change networks without a password.

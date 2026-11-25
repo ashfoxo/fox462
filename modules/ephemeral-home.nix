@@ -44,6 +44,7 @@ let
     ".config/darktable"
     ".local/share/kdenlive"
     ".config/feishin"
+    ".local/share/jellyfin-desktop"          # Jellyfin app: server, login and settings
     ".config/MusicBrainz"                    # Picard's settings (naming script, move-to folder)
     ".local/share/health"                    # the map of your activity area (health-map)
     ".config/fluent-reader"

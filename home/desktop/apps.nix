@@ -77,6 +77,7 @@ in
     pkgs.libreoffice           # GTK build, matches the GTK file picker
 
     # --- Creative ------------------------------------------------------------
+    pkgs.blender
     pkgs.darktable
     pkgs.kdePackages.kdenlive
 
