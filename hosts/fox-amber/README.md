@@ -92,6 +92,13 @@ inputs have moved and sends a notification if they have. It builds nothing
 and leaves the repo alone. It skips metered networks, and the bar shows its
 state (`modules/services/auto-update.nix`).
 
+## Generated notes (laptop only)
+
+Daily and after every commit, as the user, it renders an inventory of the
+flake (hosts, services, backups, secret names, timers) as Markdown. Nothing
+is uploaded: the bar offers each changed note to copy and paste into a notes
+app by hand (`modules/services/fox-docs.nix`).
+
 ## Small tools
 
 | Command | What it does | Where |

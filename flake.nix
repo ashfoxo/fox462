@@ -82,12 +82,14 @@
       # move one to scripts/ when it grows enough to need it.
       checks.x86_64-linux.scripts =
         nixpkgs.legacyPackages.x86_64-linux.runCommand "scripts-check"
-          { nativeBuildInputs = [ nixpkgs.legacyPackages.x86_64-linux.shellcheck ]; } ''
+          { nativeBuildInputs = with nixpkgs.legacyPackages.x86_64-linux; [ shellcheck (python3.withPackages (p: [ p.pyyaml ])) ]; } ''
             cd ${./.}
             shellcheck -S warning *.sh scripts/*.sh
             bash scripts/dvd-classify-test.sh
             bash scripts/waypipe-gate-test.sh
             bash scripts/vm-clip-test.sh
+            bash scripts/docs-render-test.sh
+            bash scripts/docs-bar-test.sh
             touch $out
           '';
     };

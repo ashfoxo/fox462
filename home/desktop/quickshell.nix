@@ -98,6 +98,7 @@ let
       load = loadScript;
       unit = unitScript;
       nowplaying = nowPlayingScript;
+      docs = docsScript;
       brightnessctl = lib.getExe pkgs.brightnessctl;
     };
   };
@@ -202,6 +203,14 @@ let
         echo "error ''${err:-see journalctl -u $unit}"
       fi
     '';
+  });
+
+  # The generated notes for the bar: list what changed, copy one
+  # (scripts/docs-bar.sh, modules/services/fox-docs.nix).
+  docsScript = lib.getExe (pkgs.writeShellApplication {
+    name = "qs-docs";
+    runtimeInputs = with pkgs; [ coreutils gnugrep wl-clipboard ];
+    text = builtins.readFile ../../scripts/docs-bar.sh;
   });
 
   # What you're playing on other devices, one JSON object per line:

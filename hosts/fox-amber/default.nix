@@ -7,6 +7,7 @@
     ../../modules/personal.nix
     ../../modules/hardware/laptop.nix
     ../../modules/services/auto-update.nix   # pings when flake inputs have updates
+    ../../modules/services/fox-docs.nix      # generated notes, copied from the bar
     ../../modules/vms.nix                    # Qubes-style VMs
   ];
 

@@ -1,10 +1,12 @@
 // Status on the right, in groups:
-//   load (only when high) | vpn netbird backup update | wifi bt volume profile battery | dnd
+//   load (only when high) | vpn netbird backup update docs | wifi bt volume profile battery | dnd
 // While things are fine an item is just its icon; text shows up only when
 // it needs you. vpn, netbird, backup and update go away entirely while fine,
 // and come back while the mouse is over the status. Amber = heads-up, rust =
 // something's wrong, teal = notable.
-// Click vpn, netbird, backup or update for its dropdown. Wifi opens nmtui in
+// docs shows only while a generated note changed (or generating failed),
+// always in the calm dim colour.
+// Click vpn, netbird, backup, update or docs for its dropdown. Wifi opens nmtui in
 // the sys-net VM, bluetooth opens bluetui, volume opens pavucontrol.
 // Volume also scrolls; the power profile cycles on click; the bell turns
 // do not disturb on and off. Recording is in the island (Island.qml).
@@ -60,7 +62,7 @@ Row {
     // vpn, netbird and backup hide while healthy; hovering the status shows
     // them (and an open dropdown keeps its item).
     Item {
-        visible: root.loadShown && (vpnItem.visible || netbirdItem.visible || backupItem.visible || updateItem.visible)
+        visible: root.loadShown && (vpnItem.visible || netbirdItem.visible || backupItem.visible || updateItem.visible || docsItem.visible)
         width: root.groupGap
         height: 1
     }
@@ -113,6 +115,18 @@ Row {
                   running: root.c.teal_text, ok: root.c.teal_text, reboot: root.c.teal_text })[updateStatus.state] ?? root.c.dim
         open: root.bar.open === "update"
         onClicked: root.bar.toggle("update")
+    }
+    Docs {
+        id: docs
+    }
+    BarButton {
+        id: docsItem
+        visible: docs.state === "changed" || docs.state === "failed" || open
+        icon: "\u{F0219}"
+        text: docs.state === "failed" ? "docs failed" : "docs changed"
+        color: root.c.dim
+        open: root.bar.open === "docs"
+        onClicked: root.bar.toggle("docs")
     }
 
     // ---- wi-fi ----------------------------------------------------------------
@@ -249,4 +263,5 @@ Row {
         busyText: "checking…"
         commands: Config.updateCommands
     }
+    DocsMenu { bar: root.bar; anchorItem: docsItem; name: "docs"; docs: docs }
 }

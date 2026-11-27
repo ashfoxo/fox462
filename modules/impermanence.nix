@@ -22,6 +22,7 @@
     "/var/lib/sbctl"                   # Secure Boot signing keys (boot.nix)
     "/var/lib/restic-status"           # last successful backup (bar)
     "/var/lib/nixos-update"            # last update result (bar)
+    "/var/lib/fox-docs"                # generated notes and what was last copied (bar)
     "/etc/mullvad-vpn"
     "/var/cache/mullvad-vpn"
     {
