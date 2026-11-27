@@ -67,7 +67,7 @@ restored onto a replacement phone if the phone goes.
 | Syncthing-Fork | fox-red, and the laptop when it's on | the `sync` folder in internal storage; fox-red only ever gets it encrypted |
 | Molly (Signal) | Signal, with push through MollySocket and ntfy on fox-red | no Google push |
 | ntfy | `ntfy.emberfox.net` | server alerts and Molly's push |
-| Notesnook | `notes.` | self-hosted sync (server addresses in [fox-red § Lessons](../fox-red/README.md#lessons-worth-keeping)) |
+| Standard Notes | Standard Notes' own cloud | paid plan, end-to-end encrypted; kept off fox-den on purpose, as an off-site copy of recovery information |
 | Music, podcasts and video players | `music.`, `spoken.`, `jellyfin.` | NetBird only |
 | Gadgetbridge | nothing online | exports to `sync`, charted on the laptop by `health` |
 

@@ -9,6 +9,9 @@
 # The page makes no network requests: the map libraries are inlined, and the
 # map tiles come from the local region file.
 #
+# `health-feed` (every 30 min): the same daily numbers, as one small page per
+# day in the SilverBullet space, for the journal.
+#
 # `health-map`: downloads the OpenStreetMap area around your activities (from
 # Protomaps' daily build) into ~/.local/share/health. The one step that goes
 # online; the server sees the area you ask for, via Mullvad. Run it once, and
@@ -104,9 +107,40 @@ let
         | ${pkgs.python3}/bin/python3 -I ${./backfill.py} "${mapDir}/garmin" "$@"
     '';
   };
+  # `health-feed`: each day's sleep, steps and workouts into the SilverBullet
+  # space (Feeds/Health, see modules/services/silverbullet.nix), where journal
+  # pages show them. A no-op on hosts without that folder.
+  feedDir = "/var/lib/silverbullet/spaces/notes/Feeds/Health";
+  health-feed = pkgs.writeShellApplication {
+    name = "health-feed";
+    text = ''
+      if [ ! -w "${feedDir}" ]; then
+        echo "health-feed: ${feedDir} is missing or not writable; nothing written" >&2
+        exit 0
+      fi
+      umask 002   # group silverbullet may tidy these up from the web UI
+      ${build} --feed "${feedDir}"
+    '';
+  };
 in
 {
-  home.packages = [ health health-map health-backfill ];
+  home.packages = [ health health-map health-backfill health-feed ];
+
+  systemd.user.services.health-feed = {
+    Unit.Description = "Health numbers into the SilverBullet journal";
+    Service = {
+      Type = "oneshot";
+      ExecStart = "${health-feed}/bin/health-feed";
+    };
+  };
+  systemd.user.timers.health-feed = {
+    Unit.Description = "Refresh the SilverBullet health feed every 30 minutes";
+    Timer = {
+      OnStartupSec = "2min";
+      OnUnitActiveSec = "30min";
+    };
+    Install.WantedBy = [ "timers.target" ];
+  };
   xdg.desktopEntries.health = {
     name = "Health";
     exec = "health";

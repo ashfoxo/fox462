@@ -197,10 +197,8 @@ in
   # Claude joins them as the last step of the audit work.
   webapp-ente    = makeWebApp "webapp-ente" { keepLogin = false; };
   webapp-tuta    = makeWebApp "webapp-tuta" { keepLogin = false; };
-  webapp-claude  = makeWebApp "webapp-claude" { };
   webapp-elk     = makeWebApp "webapp-elk" { };
   webapp-gmail   = makeWebApp "webapp-gmail" { keepLogin = false; };
-  webapp-spotify = makeWebApp "webapp-spotify" { drm = true; };
 
   # The health page (home/desktop/health): app-mode Chromium with no network,
   # seeing only the RAM folder health writes the page into. Nothing kept.

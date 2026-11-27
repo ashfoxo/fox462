@@ -31,7 +31,6 @@ services other devices have to reach from anywhere are public.
 | Gatus | foxred.emberfox.net | NetBird | NixOS module |
 | Matrix (continuwuity + Telegram, Discord, Instagram, Google Messages bridges) | matrix.emberfox.net | NetBird | NixOS modules |
 | Sticker picker for Matrix (static page) | stickers.emberfox.net | NetBird | Caddy file_server |
-| Notesnook sync server | notes.emberfox.net (+ auth., events., files. under notes.) | NetBird | Podman (MongoDB, Silo, three apps) |
 | Syncthing (Minecraft instances, `~/sync`) | port 22000; dials fox-grey through fox-green's relay | NetBird | NixOS module |
 | SSH | fox-red | anywhere, keys only | — |
 
@@ -254,9 +253,9 @@ server; after a bare-metal restore, reset it from the Hetzner console.
 restic, nightly at 01:30 UTC, to the versioned Scaleway bucket
 `bagger-red`, keeping 7 daily, 4 weekly and 6 monthly snapshots. Databases are
 dumped first rather than copied live: Miniflux's Postgres, AudioMuse's
-Postgres, Notesnook's MongoDB, and the SQLite files of Navidrome,
+Postgres, and the SQLite files of Navidrome,
 ntfy, Forgejo, MollySocket, Jellyfin, Sonarr, Radarr, Prowlarr, Seerr and the three Matrix bridges. continuwuity is stopped for the few seconds it takes to copy its database. Also backed up: Forgejo's whole state directory (repos,
-`app.ini`), Notesnook's attachments, Jellyfin's users, watch history and
+`app.ini`), Jellyfin's users, watch history and
 settings, the request apps' settings (so their web UI setup is never redone),
 the deployed copy of this repo, and the two
 Syncthing folders, the Minecraft instances and `~/sync` (without Syncthing's `.stversions`).
@@ -311,7 +310,6 @@ only for fox-green, in return. Who checks what is in
 | 03:30 | Audiobookshelf Audiobooks scan (set in its web UI) |
 | 05:30 | Similar-songs check |
 | Sun 06:00 | Navidrome + AudioMuse update |
-| Sun 06:30 | Notesnook image update |
 | 07:30 | YouTube channels downloaded |
 | 1st, 07:00 | Backup repository check |
 
@@ -346,19 +344,3 @@ only for fox-green, in return. Who checks what is in
   has none. The laptop and desktop now get the marker at boot, in the
   persistent copy only. The `Failed TLS handshake` lines every minute in its
   log are the two Gatus instances checking port 22000; they're harmless.
-- **Notesnook** can keep retrying with a login the server no longer accepts
-  (`Invalid reference token` in `podman-identity-server`'s log) after its
-  containers restart, and the app shows no error, it just stops syncing.
-  **Sync now** on each device clears it; if not, sign out and back in, after
-  a backup.
-- **Notesnook:** mail (confirmation, email 2FA, password reset) goes out
-  through Purelymail's SMTP on port 587; Hetzner blocks outbound 25 and 465.
-  The mailbox login is in the `notesnook.env` secret and is also the sender.
-  The first account is created with `disableSignups = "false"` in
-  `modules/server/services/notesnook.nix`; set it to `"true"` and deploy again
-  afterwards. Existing notes don't move between servers: export from the old
-  account, sign in to the new instance, import. In the app, Settings → Server
-  settings takes the four addresses: `notes.emberfox.net` and
-  `auth.`, `events.`, `files.` under `notes.emberfox.net`. Those three need
-  their own wildcard certificate (`*.notes.emberfox.net`), so the Njalla token
-  must be allowed to create `_acme-challenge.notes.emberfox.net`.

@@ -14,9 +14,9 @@
   };
 
   networking.firewall.enable = true;
-  # wt0 is not trusted. Peers get only the ports opened per port on wt0:
-  # just Syncthing's 22000 (below). Everything else this
-  # machine does over NetBird is outbound (Syncthing, Navidrome, Miniflux).
+  # wt0 is not trusted. Peers get only the ports opened on wt0:
+  # Syncthing's 22000 here.
+  # Everything else this machine does over NetBird is outbound.
   # To allow more: networking.firewall.interfaces.wt0.allowedTCPPorts.
   networking.firewall.checkReversePath = "loose";
 
@@ -44,7 +44,7 @@
     # Written into /var/lib/netbird-wt0/config.json on start.
     config = {
       # Off so the firewall above decides: peers reach only the wt0 ports
-      # opened there (Syncthing). With it on, NetBird drops all inbound.
+      # opened by network and service modules. With it on, NetBird drops all inbound.
       BlockInbound = false;
       DisableServerRoutes = true;  # this machine never routes for the mesh
       DisableClientRoutes = true;  # ignore pushed routes / exit nodes; Mullvad stays the only exit

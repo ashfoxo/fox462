@@ -4,8 +4,8 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
 
-    # Only for packages that should run ahead of the stable release (NetBird
-    # today). Nothing else follows it, and the system itself stays on stable.
+    # Only for packages that should run ahead of the stable release (NetBird,
+    # MakeMKV, Matrix bits). Nothing else follows it, and the system itself stays on stable.
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     home-manager = {

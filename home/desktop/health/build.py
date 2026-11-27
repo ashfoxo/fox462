@@ -2,6 +2,7 @@
 
     build.py OUT PAGE CSS JS...     write the page to OUT, inlining CSS and JS
     build.py --bbox                 print "west,south,east,north" of every GPS point
+    build.py --feed DIR             write each day's sleep, steps and workouts to DIR/<date>.md (SilverBullet journal)
 
 Daily numbers come from the newest Gadgetbridge*.db export, with the Garmin
 backfill (health-backfill) filling the days Gadgetbridge doesn't have.
@@ -446,6 +447,53 @@ def map_tiles(box, tmp):
     return base64.b64encode(out.read_bytes()).decode() if r.returncode == 0 and out.exists() else ""
 
 
+def daily():
+    """Every day's numbers and every workout, from both sources."""
+    gb, exported, device, names = gadgetbridge()
+    days = garmin_days()
+    for d, v in gb.items():   # Gadgetbridge wins wherever it has the number
+        days.setdefault(d, {}).update(v)
+    return days, workouts(names), exported, device
+
+
+# ---- SilverBullet journal feed --------------------------------------------
+
+FEED_SINCE = "2025-01-01"   # shortcut: the journal starts in 2025; move this back if older entries get imported
+FEED_KEYS = ("deep", "light", "rem", "awake", "score", "steps")
+
+
+def feed_page(day, acts):
+    """One day as a frontmatter-only page. Sleep is already filed under the day you woke."""
+    fm = {"tags": "meta/feed", **{k: day[k] for k in FEED_KEYS if day.get(k) is not None}}
+    if acts:
+        fm["activities"] = acts
+    return "---\n" + "".join(f"{k}: {json.dumps(v)}\n" for k, v in fm.items()) + "---\n"
+
+
+assert feed_page({"steps": 5, "hrv": 40}, [{"name": "Run", "minutes": 30}]) == \
+    '---\ntags: "meta/feed"\nsteps: 5\nactivities: [{"name": "Run", "minutes": 30}]\n---\n'
+
+
+def feed(out):
+    days, ws, _, _ = daily()
+    acts = {}
+    for w in ws:
+        a = {"name": w.get("name") or (w.get("type") or w.get("sport") or "workout").replace("_", " ").capitalize(),
+             "minutes": round((w.get("secs") or 0) / 60)}
+        if w.get("dist"):
+            a["km"] = round(w["dist"] / 1000, 1)
+        acts.setdefault(datetime.fromtimestamp(w["start"] / 1000).date().isoformat(), []).append(a)
+    for d in sorted(set(days) | set(acts)):
+        if d < FEED_SINCE:
+            continue
+        text, f = feed_page(days.get(d, {}), acts.get(d)), out / f"{d}.md"
+        # Unchanged days aren't rewritten, so SilverBullet's revision history stays quiet.
+        if not f.exists() or f.read_text() != text:
+            tmp = out / f".{d}.part"
+            tmp.write_text(text)
+            tmp.replace(f)
+
+
 def main():
     if "--bbox" in sys.argv:
         box = bbox_of(workouts([]))
@@ -453,13 +501,12 @@ def main():
             sys.exit("health: no workouts with GPS yet")
         print(",".join(f"{v:f}" for v in box))
         return
+    if "--feed" in sys.argv:
+        feed(Path(sys.argv[sys.argv.index("--feed") + 1]))
+        return
     out, page, css, *js = sys.argv[1:]
 
-    gb, exported, device, names = gadgetbridge()
-    days = garmin_days()
-    for d, v in gb.items():   # Gadgetbridge wins wherever it has the number
-        days.setdefault(d, {}).update(v)
-    ws = workouts(names)
+    days, ws, exported, device = daily()
     for w in ws:   # VO2 max goes on its workout's day (newest wins), so the page reads it like any daily number
         if w.get("vo2"):
             days.setdefault(datetime.fromtimestamp(w["start"] / 1000).date().isoformat(), {})["vo2"] = w["vo2"]

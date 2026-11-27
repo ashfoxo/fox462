@@ -25,15 +25,14 @@ let
 
     # --- Sandboxed apps that keep state (sandboxes.nix: state = "disk" / "logins") ---
     ".local/share/sandboxes/element"
-    ".local/share/sandboxes/webapp-claude" ".local/share/sandboxes/webapp-elk"
-    ".local/share/sandboxes/webapp-spotify"
-    ".local/share/sandboxes/prismlauncher"   # Minecraft worlds, synced by syncthing.nix
-    ".local/share/whisper"                   # voice note speech model (public download)
+    ".local/share/sandboxes/webapp-elk"
+    ".local/share/sandboxes/prismlauncher"        # Minecraft worlds, synced by syncthing.nix
+    ".local/share/whisper"                        # voice note speech model (public download)
 
     # --- Unsandboxed apps: logins and settings ---
     ".mozilla"                               # the clean Firefox
     ".config/Bitwarden"
-    ".config/Notesnook"
+    ".config/Standard Notes"
     ".config/Typora"
     ".config/VSCodium" ".vscode-oss"
     # Claude Code: chats, memory, settings and login. CLAUDE_CONFIG_DIR

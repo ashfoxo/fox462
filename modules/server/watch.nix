@@ -45,8 +45,6 @@ in
       { name = "audiomuse"; url = "https://muse.emberfox.net"; conditions = [ "[STATUS] < 500" ]; }
       { name = "spoken"; url = "https://spoken.emberfox.net/healthcheck"; conditions = [ "[STATUS] == 200" ]; }
       { name = "jellyfin"; url = "https://jellyfin.emberfox.net/health"; conditions = [ "[STATUS] == 200" ]; }
-      { name = "notes"; url = "https://notes.emberfox.net"; conditions = [ "[STATUS] < 500" ]; }
-      { name = "notes-auth"; url = "https://auth.notes.emberfox.net"; conditions = [ "[STATUS] < 500" "[CERTIFICATE_EXPIRATION] > 240h" ]; }
       { name = "status"; url = "https://foxred.emberfox.net/health"; conditions = [ "[STATUS] == 200" ]; }
       { name = "syncthing"; url = "tcp://${red}:22000"; conditions = [ "[CONNECTED] == true" ]; }
       { name = "ssh"; url = "tcp://${red}:22"; interval = "5m"; conditions = [ "[CONNECTED] == true" ]; }
