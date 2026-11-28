@@ -73,7 +73,13 @@ in
     pkgs.handbrake
 
     # --- Writing and notes -------------------------------------------------
-    pkgs.standardnotes         # synced to Standard Notes' own cloud, not self-hosted
+    # Synced to Standard Notes' own cloud, not self-hosted.
+    # shortcut: pinned to Electron 43 (what 26.05 ran it on). On 26.11's
+    # default Electron 45 the window goes blank after unlocking ("Buffer is
+    # not defined" in DesktopDevice.ts). Drop the override once a newer
+    # Standard Notes works on the default Electron, or once electron_43 is
+    # marked insecure (the build will refuse then).
+    (pkgs.standardnotes.override { electron = pkgs.electron_43; })
     pkgs.typora
     pkgs.libreoffice           # GTK build, matches the GTK file picker
 

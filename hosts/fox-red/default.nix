@@ -47,7 +47,7 @@
     enable = true;
     device = "/dev/sda";
     # Rollback targets from the rescue console. GC (common/nix.nix) keeps
-    # 30 days of generations; this caps how many reach the boot menu.
+    # 7 days of generations; this caps how many reach the boot menu.
     configurationLimit = 20;
   };
 
