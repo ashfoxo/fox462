@@ -1,7 +1,8 @@
 # Update check for the laptop: every 6 hours and 5 minutes after boot, as
-# arlo (never root), it asks whether nixpkgs or home-manager have moved and
-# pings you if they have. It builds nothing and never touches the repo; the
-# new lock goes to a scratch file. Update yourself when it suits you: click
+# arlo (never root), it asks whether nixpkgs or home-manager have moved, or
+# whether a newer NixOS release than the pinned one is out, and pings you if
+# so. It builds nothing and never touches the repo; the new lock goes to a
+# scratch file. Update yourself when it suits you: click
 # the bar's update icon and copy the command (updateCommands in
 # home/desktop/quickshell.nix). Skipped while there's no network.
 #
@@ -17,7 +18,7 @@ let
 
   script = pkgs.writeShellApplication {
     name = "nixos-update";
-    runtimeInputs = with pkgs; [ coreutils jq config.nix.package networkmanager libnotify ];
+    runtimeInputs = with pkgs; [ coreutils jq gnugrep git config.nix.package networkmanager libnotify ];
     text = ''
       dir=${dir}
 
@@ -43,6 +44,18 @@ let
       changed=$(jq -rn --slurpfile old ${repo}/flake.lock --slurpfile new "$dir/flake.lock.new" '
         [ "nixpkgs", "home-manager"
           | select($new[0].nodes[.].locked.rev != $old[0].nodes[.].locked.rev) ] | join(" ")')
+
+      # A pinned release stops moving once it's end-of-life, and the check
+      # above then says "nothing new" forever. So also look for a newer
+      # nixos-YY.MM branch than the one flake.nix follows. Best effort: a
+      # failed lookup just skips this part.
+      current=$(jq -r '.nodes.nixpkgs.original.ref // empty' ${repo}/flake.lock)
+      newest=$(git ls-remote --heads https://github.com/NixOS/nixpkgs 'nixos-*' 2>/dev/null \
+        | grep -oE 'nixos-[0-9]{2}\.[0-9]{2}$' | sort -V | tail -n 1 || true)
+      if [ -n "$current" ] && [ -n "$newest" ] && [ "$newest" != "$current" ] \
+         && [ "$(printf '%s\n%s\n' "$current" "$newest" | sort -V | tail -n 1)" = "$newest" ]; then
+        changed="''${changed:+$changed }release:$newest"
+      fi
 
       touch "$dir/last-success"
       if [ -z "$changed" ]; then

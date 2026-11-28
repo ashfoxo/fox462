@@ -92,11 +92,12 @@ lib.mkIf config.fox.server.caddy.enable {
     email = "fidgeting.twitch457@anonaddy.com";
 
     # Stock Caddy plus the Njalla DNS plugin, for the wildcard certificate.
-    # The hash pins the plugin's source. On a plugin version bump, set it to
-    # lib.fakeHash, build once, and copy the "got:" hash from the error.
+    # The hash pins the plugin's source together with Caddy's, so it changes on a
+    # plugin bump AND on a Caddy version bump (a NixOS release). Then set it
+    # to lib.fakeHash, build once, and copy the "got:" hash from the error.
     package = pkgs.caddy.withPlugins {
       plugins = [ "github.com/caddy-dns/njalla@v1.0.0" ];
-      hash = "sha256-FNu+XhEMLr4wWfo+iSoWlxbSurmvPjphU6yTQYd/s3c=";
+      hash = "sha256-wwNADYgk6r73Sgr1nMsKd7IKQPpFvUw+qg2rn+2lYJc=";
     };
 
     virtualHosts = lib.listToAttrs (map privateVhost zones);

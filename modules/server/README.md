@@ -63,8 +63,7 @@ root as the laptop (fox-copper does) by importing `modules/root-wipe.nix`
 and listing what survives under `environment.persistence."/persist"`. Then:
 
 - Its disk needs LUKS with btrfs `@root` and `@persist` (a `disko.nix` in the
-  host folder declares it), `boot.initrd.systemd.enable`, and
-  `fox.rootWipe.luksName`.
+  host folder declares it) and `fox.rootWipe.luksName`.
 - The SSH host key must be read from `/persist/etc/ssh` directly
   (`services.openssh.hostKeys`): sops-nix decrypts with it before
   impermanence's bind mounts exist.

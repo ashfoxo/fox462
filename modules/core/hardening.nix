@@ -52,7 +52,7 @@
 
   # Logs live in RAM only and vanish at power-off (nothing under /var/log is
   # persisted; see impermanence.nix).
-  services.journald.extraConfig = "Storage=volatile";
+  services.journald.settings.Journal.Storage = "volatile";
 
   # /tmp in RAM, so scratch files never touch the disk.
   boot.tmp.useTmpfs = true;

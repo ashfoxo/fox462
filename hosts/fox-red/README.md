@@ -220,10 +220,10 @@ Two things update on their own schedule:
 - **Navidrome, AudioMuse and the AudioMuse plugin** update together on
   Sundays (`music-stack-update`), because they have to stay on matching
   versions. The nightly `similar-songs-check` alerts if an update breaks them.
-- **A new NixOS release** is a one-line change in `flake.nix`. 26.05 stops
-  getting fixes around the end of December 2026: move to `nixos-26.11` after
-  it ships on 23 November, and to 27.05 by June 2027. Upgrade fox-green first:
-  it has the least on it.
+- **A new NixOS release** is a one-line change in `flake.nix`, every May and
+  November. A release gets fixes for about a month after the next one ships
+  (26.11 until the end of June 2027). The laptop's update check says when a
+  newer one is out. Upgrade fox-green first: it has the least on it.
 
 ## Secrets
 

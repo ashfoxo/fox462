@@ -36,7 +36,6 @@
   # laptop's firmware, which also holds the Windows install. systemd-boot
   # still lands at the fallback path the firmware boots from USB.
   boot.loader.efi.canTouchEfiVariables = false;
-  boot.initrd.systemd.enable = true;   # the root wipe runs in the systemd initrd
   fox.rootWipe.luksName = "cryptcopper";   # matches disko.nix
 
   # YubiKey unlock at the keyboard, as on fox-amber (boot.nix): plug it in at

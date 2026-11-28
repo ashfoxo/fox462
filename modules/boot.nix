@@ -28,7 +28,7 @@
   # boot.initrd.systemd.services.rollback (root-wipe.nix).
   # postDeviceCommands is not supported here (the build fails an assertion),
   # so don't reintroduce it.
-  boot.initrd.systemd.enable = true;
+  # (Since 26.11 the systemd initrd is the only one; nothing to switch on.)
 
   # LUKS devices and all fileSystems entries (including /persist with
   # neededForBoot = true) live in each host's hardware-configuration.nix.

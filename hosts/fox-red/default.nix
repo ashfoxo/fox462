@@ -81,8 +81,9 @@
   # update flake.lock: run `nix flake update` (or let the laptop's update
   # check do it) before deploying, so security fixes keep landing.
   #
-  # >>> A pinned release goes EOL silently. Calendar reminder: bump
-  # >>> flake.nix to nixos-26.11 by DECEMBER 2026, and to 27.05 by JUNE 2027.
+  # A pinned release goes EOL quietly. The laptop's update check
+  # (modules/services/auto-update.nix) says when a newer one is out; 26.11
+  # needs to move to 27.05 by the end of June 2027.
 
   # NOT the NixOS release. This is the install-time compatibility marker, and
   # it is what pins PostgreSQL's major version under Miniflux. Leave at 24.11.

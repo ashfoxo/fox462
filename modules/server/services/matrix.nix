@@ -1,7 +1,7 @@
 # Matrix as one inbox: continuwuity (homeserver) plus Telegram, Discord (DMs),
 # Instagram, Google Messages and Signal bridges. Private (matrix.<privateDomain>), one
 # user, no federation. Overview: hosts/fox-red/README.md, "Matrix".
-{ config, pkgs, srv, inputs, ... }:
+{ config, pkgs, srv, ... }:
 let
   inherit (srv) notify;
   priv = config.fox.server.privateDomain;
@@ -21,8 +21,8 @@ in
 
   services.matrix-continuwuity = {
     enable = true;
-    # The plain package (0.5.10) is marked insecure (SEC8); the fix is 26.x.
-    package = pkgs.matrix-continuwuity_latest;
+    # The plain package: 26.11 ships 26.9.x, which has the SEC8 fix
+    # (26.05 needed matrix-continuwuity_latest for it).
     settings.global = {
       server_name = priv;            # permanent: it is in every user and room ID
       address = [ "127.0.0.1" ];
@@ -104,6 +104,13 @@ in
   };
   systemd.services.mautrix-telegram.serviceConfig.MemoryMax = "512M";
 
+  # Since 26.11 the module works out its own dependencies and only knows
+  # Synapse, Conduit and Dendrite, so continuwuity is added here.
+  systemd.services.mautrix-discord = {
+    wants = [ "continuwuity.service" ];
+    after = [ "continuwuity.service" ];
+  };
+
   # Legacy bridge: settings replace the module's defaults section by section,
   # and the bridge fills anything left out from its own example config.
   services.mautrix-discord = {
@@ -111,7 +118,6 @@ in
     # Built without encryption support, so no libolm (marked insecure).
     package = pkgs.mautrix-discord.overrideAttrs { buildInputs = [ ]; tags = [ "nocrypto" ]; };
     environmentFile = env;
-    serviceDependencies = [ "mautrix-discord-registration.service" "continuwuity.service" ];
     settings = {
       homeserver = { address = hs; domain = priv; };
       appservice = {
@@ -183,11 +189,9 @@ in
   # tokens copied back into the config on every start.
   systemd.services.mautrix-gmessages =
     let
-      # shortcut: from unstable for v0.2608's send-ID fix (stable's 26.05 sends
-      # IDs the phone drops: doubled texts, "failed to deliver"); back to
-      # pkgs.mautrix-gmessages once stable has 26.08 or newer.
-      pkg = (import inputs.nixpkgs-unstable { inherit (pkgs.stdenv.hostPlatform) system; })
-        .mautrix-gmessages.override { withGoolm = true; };   # no libolm
+      # Needs 26.08 or newer for the send-ID fix (older versions send IDs
+      # the phone drops: doubled texts, "failed to deliver"). 26.11 has 26.10.
+      pkg = pkgs.mautrix-gmessages.override { withGoolm = true; };   # no libolm
       settings = (pkgs.formats.yaml { }).generate "mautrix-gmessages.yaml" {
         homeserver = { address = hs; domain = priv; };
         appservice = {

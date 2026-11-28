@@ -2,7 +2,7 @@
 # fox-copper): @root is recreated empty every boot, and only what a host lists
 # under environment.persistence."/persist" survives. Each host lists its own.
 #
-# Needs: the systemd initrd (boot.initrd.systemd.enable), a LUKS device named
+# Needs: the systemd initrd (the only one since 26.11), a LUKS device named
 # fox.rootWipe.luksName holding btrfs subvolumes @root and @persist, and
 # /persist with neededForBoot = true.
 { config, inputs, lib, pkgs, ... }:

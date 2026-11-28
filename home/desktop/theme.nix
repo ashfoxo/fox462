@@ -66,6 +66,7 @@ in
 {
   ##### Cursor #####
   home.pointerCursor = {
+    enable = true;   # explicit since home-manager 26.11
     package = pkgs.bibata-cursors;
     name = "Bibata-Modern-Classic";
     size = 24;

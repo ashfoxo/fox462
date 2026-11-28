@@ -2,7 +2,11 @@
   description = "fox-den: NixOS for all of Arlo's machines";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    # The release line. Bump it every May and November: a release gets
+    # security fixes for about a month after the next one is out (26.11 ->
+    # 27.05 by end of June 2027). The laptop's update check warns when a
+    # newer release exists (modules/services/auto-update.nix).
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
     # Only for packages that should run ahead of the stable release (NetBird,
     # MakeMKV, Matrix bits). Nothing else follows it, and the system itself stays on stable.
@@ -10,8 +14,11 @@
 
     home-manager = {
       # Must match the nixpkgs release. master tracks unstable and will not
-      # evaluate cleanly against a stable nixpkgs.
-      url = "github:nix-community/home-manager/release-26.05";
+      # evaluate cleanly against a stable nixpkgs, EXCEPT right after a
+      # release: master still says 26.11 because release-26.11 isn't branched
+      # yet (checked 2026-11-28). shortcut: switch this to
+      # .../home-manager/release-26.11 once that branch exists.
+      url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
