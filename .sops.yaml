@@ -9,7 +9,7 @@ keys:
   - &shared age16klnn554dqc3wfz5frma6trwd5p72m8l9f6xsxjev6rq76u50dssddu635
 
 creation_rules:
-  - path_regex: secrets/secrets\.yaml$
+  - path_regex: secrets/(secrets\.yaml|syncthing-gui-password)$
     key_groups:
       - age:
           - *shared

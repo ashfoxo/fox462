@@ -5,7 +5,7 @@
 
   ##### Impermanence #####
   # @root is recreated empty every boot. /home/arlo is a tmpfs too
-  # (ephemeral-home.nix); the @home subvolume under it is not touched.
+  # (ephemeral-home.nix). There is no @home subvolume.
   # Wi-Fi networks and Bluetooth pairings are kept (convenience): anyone who
   # unlocks the disk can read the network names and device addresses. Battery
   # history (upower) is left out on purpose: it records when the laptop ran.

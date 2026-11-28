@@ -136,7 +136,7 @@ let
     '';
   };
 
-  # Waybar indicator, visible only while recording.
+  # Bar indicator (Quickshell), visible only while recording.
   voiceStatus = pkgs.writeShellApplication {
     name = "voice-note-status";
     runtimeInputs = with pkgs; [ coreutils ];

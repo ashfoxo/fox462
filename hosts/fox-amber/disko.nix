@@ -3,8 +3,7 @@
 # hardware-configuration.nix, and that stays until a reinstall.
 #
 # Matches the current disk: a 512 MB ESP (partlabel EFI) and LUKS
-# (partlabel root, opened as cryptroot) holding btrfs @root, @home, @nix
-# and @persist.
+# (partlabel root, opened as cryptroot) holding btrfs @root, @nix and @persist.
 #
 # To reinstall:
 #   1. In default.nix, import inputs.disko.nixosModules.disko and ./disko.nix.
@@ -15,8 +14,9 @@
 #      passphrase in /tmp/disk.key, then run disko and nixos-install as in
 #      hosts/fox-copper/README.md, "Reinstalling" (with .#fox-amber; the
 #      secrets key goes to /mnt/persist/var/lib/sops-nix/secrets_ed25519
-#      instead of the SSH host key). Then restore /persist and @home from
-#      restic and re-enroll the FIDO2 keys (boot.nix).
+#      instead of the SSH host key). Then restore /persist from restic (the
+#      backup has only /persist) and re-enroll the
+#      FIDO2 keys (boot.nix).
 let
   opts = [ "compress=zstd" "noatime" ];
 in
@@ -50,9 +50,8 @@ in
               extraArgs = [ "-f" ];
               subvolumes = {
                 "@root" = { mountpoint = "/"; mountOptions = opts; };
-                "@home" = { mountpoint = "/home"; mountOptions = opts; };
                 "@nix" = { mountpoint = "/nix"; mountOptions = opts; };
-                "@persist" = { mountpoint = "/persist"; mountOptions = opts; };
+                "@persist" = { mountpoint = "/persist"; mountOptions = opts ++ [ "nosuid" "nodev" ]; };
               };
             };
           };

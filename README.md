@@ -83,7 +83,7 @@ not to make daily use painful.
 | Pulling the YubiKey locks, then powers off | Walking away (or being made to) leaves the disk encrypted | `modules/core/yubikey-removal.nix` |
 | New USB devices blocked until approved | Stops fake keyboards and similar attacks on a running machine | `modules/core/usbguard.nix` |
 | `sudo` asks every time; no SSH server; kernel modules locked after boot | Local root needs the owner each time, and nothing listens | `modules/core/` |
-| Browsers and chat apps sandboxed, mostly with homes in RAM | A compromised app sees one folder, and forgets at power-off | `home/desktop/sandboxes.nix` |
+| Browsers and chat apps in small VMs grouped by trust, the rest sandboxed | A compromised app sees its own VM, not the laptop | `modules/vms.nix`, `home/desktop/sandboxes.nix` |
 | Mullvad for all traffic, MAC address randomised per network | The local network and the sites visited learn little | `modules/network/vpn.nix` |
 | Updates are announced, never applied automatically | Nothing builds as root behind the owner's back | `modules/services/auto-update.nix` |
 

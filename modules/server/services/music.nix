@@ -1,5 +1,5 @@
 # The music stack: Navidrome, AudioMuse, and the jobs that keep them in step.
-{ config, pkgs, srv, ... }:
+{ config, lib, pkgs, srv, ... }:
 let
   inherit (srv) notify podman;
   # Shared by AudioMuse's web app and worker. Secrets come from audiomuse.env.
@@ -212,9 +212,13 @@ in
         environmentFiles = [ "/run/secrets/audiomuse.env" ];
         environment = audiomuseEnv // { SERVICE_TYPE = "flask"; };
         volumes = [ "/var/lib/audiomuse/plugins-flask:/app/plugin/installed" ];
+        # No capabilities: these pull weekly from a single-maintainer image,
+        # so a bad release gets as little as possible. If AudioMuse stops
+        # starting after a deploy, this line is the first suspect.
         extraOptions = [
           "--network=music"
           "--security-opt=no-new-privileges"
+          "--cap-drop=ALL"
           "--tmpfs=/app/temp_audio"
         ];
       };
@@ -230,6 +234,7 @@ in
         extraOptions = [
           "--network=music"
           "--security-opt=no-new-privileges"
+          "--cap-drop=ALL"   # see audiomuse-flask
           "--tmpfs=/app/temp_audio"
           "--cpus=2"
           "--memory=4g"
@@ -239,7 +244,7 @@ in
   };
 
   # :latest tags never re-pull once a container exists, so without this the
-  # images drift stale indefinitely. Scheduled clear of the reboot window.
+  # images drift stale indefinitely. Sunday 06:00, clear of the 01:30 backup.
   #
   # Navidrome, AudioMuse and the AudioMuse plugin must stay on matching
   # versions, so they update together: pull both images, fetch the plugin's
@@ -390,12 +395,15 @@ in
   # mount is slow at boot. Only acts when the mount is present and the
   # container is not running, so it cannot mask a real storage outage.
   systemd.services.navidrome-mount-retry = {
-    description = "Restart Navidrome if the music mount arrived after boot";
+    description = "Restart Navidrome (and Audiobookshelf) if the music mount arrived after boot";
     path = [ pkgs.util-linux pkgs.systemd ];
     serviceConfig.Type = "oneshot";
     script = ''
       mountpoint -q /mnt/music || exit 0
       systemctl is-active --quiet podman-navidrome || systemctl restart podman-navidrome
+      ${lib.optionalString config.services.audiobookshelf.enable ''
+        systemctl is-active --quiet audiobookshelf || systemctl restart audiobookshelf
+      ''}
       exit 0
     '';
   };

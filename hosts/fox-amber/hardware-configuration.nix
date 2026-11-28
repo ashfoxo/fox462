@@ -21,12 +21,6 @@
 
   boot.initrd.luks.devices."cryptroot".device = "/dev/disk/by-uuid/3b8c9d28-8647-465c-8aab-f32727c68979";
 
-  fileSystems."/home" =
-    { device = "/dev/mapper/cryptroot";
-      fsType = "btrfs";
-      options = [ "subvol=@home" "compress=zstd" "noatime" ];
-    };
-
   fileSystems."/nix" =
     { device = "/dev/mapper/cryptroot";
       fsType = "btrfs";
@@ -36,7 +30,7 @@
   fileSystems."/persist" =
     { device = "/dev/mapper/cryptroot";
       fsType = "btrfs";
-      options = [ "subvol=@persist" "compress=zstd" "noatime" ];
+      options = [ "subvol=@persist" "compress=zstd" "noatime" "nosuid" "nodev" ];   # nothing kept here needs either; the torrent VM writes into it
       neededForBoot = true;
     };
 

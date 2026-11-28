@@ -72,9 +72,18 @@ in
     };
   };
 
+  # A build runs the blog's whole npm dependency tree here, so the runner is
+  # fenced off from what it doesn't need:
+  #   - /mnt: the Storage Box, Matrix media included, is world-readable.
+  #   - Loopback and NetBird addresses: the Syncthing API, the bridges and
+  #     arr apps on localhost, and every private site (Caddy lets 127.0.0.0/8
+  #     and 100.64.0.0/10 in, and this host's own NetBird IP is local).
+  # git.arlofox.net and npm resolve to public addresses, so builds still work.
   systemd.services.gitea-runner-blog.serviceConfig = {
     SupplementaryGroups = [ "blog" ];
     ReadWritePaths = [ "/var/lib/blog" ];
+    InaccessiblePaths = [ "-/mnt" ];
+    IPAddressDeny = [ "127.0.0.0/8" "::1/128" "100.64.0.0/10" ];
     UMask = "0002";
   };
 

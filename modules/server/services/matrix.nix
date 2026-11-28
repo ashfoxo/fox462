@@ -38,7 +38,8 @@ in
   fox.server.privateSites.matrix.upstream = "127.0.0.1:6167";
 
   # Sticker picker widget (maunium/stickerpicker): static files that I clone
-  # and fill by hand into /var/lib/stickerpicker (see the chat steps).
+  # and fill by hand into /var/lib/stickerpicker (steps in the private
+  # runbook). The folder is in the backup below.
   fox.server.privateSites.stickers.upstream = "127.0.0.1:8099";
   services.caddy.virtualHosts."http://127.0.0.1:8099".extraConfig = ''
     bind 127.0.0.1
@@ -269,6 +270,7 @@ in
   ];
   fox.server.backup = {
     paths = [
+      "/var/lib/stickerpicker"   # filled by hand once; small, and gone on a rebuild otherwise
       "/var/backup/continuwuity"
       "/var/lib/mautrix-telegram"
       "/var/lib/mautrix-discord"

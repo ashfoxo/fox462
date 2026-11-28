@@ -29,7 +29,7 @@ services other devices have to reach from anywhere are public.
 | Prowlarr (torrent trackers) | indexers.emberfox.net | NetBird | NixOS module |
 | qBittorrent | — (WebUI from fox-red only, see Requests) | — | NixOS module, in the Mullvad-only `qbt` namespace |
 | Gatus | foxred.emberfox.net | NetBird | NixOS module |
-| Matrix (continuwuity + Telegram, Discord, Instagram, Google Messages bridges) | matrix.emberfox.net | NetBird | NixOS modules |
+| Matrix (continuwuity + Telegram, Discord, Instagram, Google Messages, Signal bridges) | matrix.emberfox.net | NetBird | NixOS modules |
 | Sticker picker for Matrix (static page) | stickers.emberfox.net | NetBird | Caddy file_server |
 | Syncthing (Minecraft instances, `~/sync`) | port 22000; dials fox-grey through fox-green's relay | NetBird | NixOS module |
 | SSH | fox-red | anywhere, keys only | — |

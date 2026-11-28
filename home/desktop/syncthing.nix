@@ -15,7 +15,8 @@
 # syncs with every other machine listed there that has an ID, fox-red
 # included: the server is always on, so the laptop and desktop sync
 # through it even when they're never on at the same time.
-# Web UI: http://localhost:8384. Logs: journalctl --user -u syncthing
+# Web UI: http://localhost:8384, user arlo, password in
+# /run/secrets/syncthing-gui-password. Logs: journalctl --user -u syncthing
 
 let
   self = osConfig.fox.machine;
@@ -47,6 +48,14 @@ in
     # web UI are removed again on the next start.
     overrideDevices = true;
     overrideFolders = true;
+
+    # A login on the web UI. Sandboxed apps with network share the host's
+    # 127.0.0.1, and without one they could drive Syncthing and share any
+    # folder out. drop-clean below uses the API key, not this.
+    guiCredentials = {
+      username = "arlo";
+      passwordFile = osConfig.sops.secrets.syncthing-gui-password.path;
+    };
 
     settings = {
       devices = lib.mapAttrs (_: d: {

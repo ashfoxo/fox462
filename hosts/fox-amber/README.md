@@ -10,14 +10,14 @@ sudo nixos-rebuild switch --flake .#fox-amber   # or `boot` to apply at next boo
 
 Almost everything here comes from `modules/personal.nix`, the bundle any
 personal machine imports. This folder only says what's specific to this
-laptop: its hardware, its backup bucket, the update check and `nix-ld`. A
-future desktop would import the same bundle and get everything below except
-the laptop-only parts, which are marked.
+laptop: its hardware, its backup bucket, the update check and `nix-ld`.
+Another personal machine would import the same bundle and get everything
+below except the laptop-only parts, which are marked.
 
 ## Disk and boot
 
-**A root wiped every boot.** The disk is LUKS-encrypted btrfs with four
-subvolumes (`@root`, `@home`, `@nix`, `@persist`). At each boot `@root` is
+**A root wiped every boot.** The disk is LUKS-encrypted btrfs with three
+subvolumes (`@root`, `@nix`, `@persist`). At each boot `@root` is
 moved aside and replaced with an empty one, and only what's listed in
 `modules/impermanence.nix` survives. Old roots are kept for a day in case
 something should have been persisted (`modules/root-wipe.nix`). The disk
@@ -45,25 +45,42 @@ The default apps are keyboard-driven too: yazi for files (a scratchpad on
 `Super + E`), zathura, imv and mpv. `Super + /` shows a cheat sheet read
 from the running compositor's keybinds, so it can't go out of date.
 
-## Sandboxed apps
+## VMs
 
-Browsers, chat apps, a torrent client and a Minecraft launcher run in
-[nixpak](https://github.com/nixpak/nixpak) (bubblewrap) sandboxes. Each gets
-its own fake home and a single shared folder. Most homes live in RAM
-(`/run/sandbox-ram`, up to a quarter of memory) and are gone at power-off;
-Signal's stays on disk, and LibreWolf keeps only its logins there (`state` in
-`home/desktop/sandboxes.nix`).
+Apps are grouped by trust into small virtual machines
+([microvm.nix](https://github.com/microvm-nix/microvm.nix), `modules/vms.nix`),
+in the spirit of Qubes. Each VM's windows appear on the normal desktop
+through waypipe, over vsock rather than a network. The host puts the VM's
+name in front of each title and colours its border, so a VM can't pass a
+window off as another's.
 
-Web apps such as mail and a music player each get their own sandboxed
-Chromium window and profile (`home/desktop/webapps.nix`). One line in its
-list gives a command, a launcher entry and a workspace rule.
+| VM | What runs there | Network |
+| --- | --- | --- |
+| `untrusted` | A disposable Mullvad Browser; every link opened on the host lands here | via `sys-vpn` |
+| `personal` | Logged-in browsing and Matrix (LibreWolf, Element), on a small disk image | via `sys-vpn` |
+| `torrent` | qBittorrent | via `sys-vpn` |
+| `calls` | Telegram, Vesktop and Zoom, with the webcam and audio passed in | direct, outside Mullvad |
+| `portal` | A private window for Wi-Fi captive portals | direct |
+| `sys-net` | Owns the Wi-Fi card (PCI passthrough) | the uplink |
+| `sys-vpn` | Owns a Mullvad WireGuard tunnel; its only way out | Mullvad |
+
+A VM keeps nothing between boots unless it has a disk image. The VMs reach
+the internet only through `sys-net`, so the host's own network stack never
+handles the Wi-Fi card. `sys-vpn` checks its kill switch at every start and
+the desktop raises an alert if that check fails.
+
+What stays on the host runs in [nixpak](https://github.com/nixpak/nixpak)
+(bubblewrap) sandboxes (`home/desktop/sandboxes.nix`): the Minecraft launcher
+and the health viewer, each with its own fake home, mostly in RAM. Web apps
+such as mail each get their own sandboxed Chromium window and profile
+(`home/desktop/webapps.nix`).
 
 ## Network
 
-Mullvad VPN for everything, with deliberate exceptions: Zoom and a plain
-Firefox run under `mullvad-exclude`. [NetBird](https://netbird.io) connects
-the machines and the servers, with inbound connections blocked except
-Syncthing's port. Wi-Fi MAC addresses are randomised per network.
+The host's own traffic goes through Mullvad, apart from a plain Firefox kept
+outside it on purpose. [NetBird](https://netbird.io) connects the machines and
+the servers, with inbound connections blocked except Syncthing's port.
+Wi-Fi MAC addresses are randomised per network.
 
 ## Hardening
 
@@ -89,8 +106,7 @@ succeeded. The bucket key can't delete old versions; check that with
 
 Every 6 hours, as the user and never as root, it checks whether the flake's
 inputs have moved and sends a notification if they have. It builds nothing
-and leaves the repo alone. It skips metered networks, and the bar shows its
-state (`modules/services/auto-update.nix`).
+and leaves the repo alone. The bar shows its state (`modules/services/auto-update.nix`).
 
 ## Generated notes (laptop only)
 

@@ -51,12 +51,21 @@ in
   # syncthing-init re-add it): Syncthing refuses to change the type in place,
   # and syncthing-init retries forever.
   # Web UI: ssh -L 8384:localhost:8384 fox-red, then http://localhost:8384.
+  # Log in as arlo; the password is hosts/fox-red/secrets/syncthing-gui-password.
   # Logs: journalctl -u syncthing
+  #
+  # The login matters even on localhost: without it, any process on the box
+  # (the blog runner's npm builds included) could add a device and share a
+  # folder out through the API. Scripts here use the API key instead.
+  fox.server.secretNames = [ "syncthing-gui-password" ];
+  sops.secrets."syncthing-gui-password".owner = "syncthing";
+
   services.syncthing =
     {
       enable = true;
       # GUI on localhost only (the default); no ports opened by the module.
       guiAddress = "127.0.0.1:8384";
+      guiPasswordFile = config.sops.secrets."syncthing-gui-password".path;
       openDefaultPorts = false;
 
       overrideDevices = true;
@@ -118,6 +127,9 @@ in
           natEnabled = false;
           urAccepted = -1;
         };
+
+        # The web UI login; the password comes from guiPasswordFile above.
+        gui.user = "arlo";
       };
     };
 
@@ -138,7 +150,10 @@ in
       AssertPathIsMountPoint = "/mnt/music";
       RequiresMountsFor = "/mnt/music";
     };
-    serviceConfig.Type = "oneshot";
+    serviceConfig = {
+      Type = "oneshot";
+      StateDirectory = "drop-sort";
+    };
     environment.RCLONE_CONFIG = "/dev/null";
     path = with pkgs; [ curl jq gnugrep rclone coreutils ];
     script = ''
@@ -146,9 +161,13 @@ in
       key=$(grep -oP '(?<=<apikey>)[^<]+' ${config.services.syncthing.configDir}/config.xml)
       need=$(curl -fsS -H "X-API-Key: $key" "http://${config.services.syncthing.guiAddress}/rest/db/status?folder=drop" | jq .needTotalItems)
       if [ "$need" != 0 ]; then
+        # The health check below alerts if this has been waiting 3+ days:
+        # one stuck file would otherwise stop all sorting with nobody told.
+        [ -e /var/lib/drop-sort/waiting-since ] || touch /var/lib/drop-sort/waiting-since
         echo "$need item(s) still arriving; trying again tomorrow"
         exit 0
       fi
+      rm -f /var/lib/drop-sort/waiting-since
       move() {
         [ -d "${drop}/$1" ] || return 0
         mkdir -p "$2"
@@ -168,4 +187,28 @@ in
     };
   };
   fox.server.monitoring.alertOnFailure.drop-sort.title = "drop sort FAILED";
+
+  # Every 5 minutes (monitoring.nix): a folder in error, or files that
+  # won't sync, raise the health alert. Both stay quiet otherwise, as on
+  # 2026-11-06, when root-owned folders stopped fox-red storing anything for
+  # five days. If Syncthing itself is down, its unit watch covers that.
+  fox.server.monitoring.extraChecks = ''
+    st_key=$(${pkgs.gnugrep}/bin/grep -oP '(?<=<apikey>)[^<]+' ${config.services.syncthing.configDir}/config.xml 2>/dev/null || true)
+    if [ -n "$st_key" ]; then
+      for f in ${lib.concatStringsSep " " (lib.attrNames folders)}; do
+        st=$(${pkgs.curl}/bin/curl -fsS -m 10 -H "X-API-Key: $st_key" \
+          "http://${config.services.syncthing.guiAddress}/rest/db/status?folder=$f" \
+          | ${pkgs.jq}/bin/jq -r .state 2>/dev/null || true)
+        [ "$st" = error ] && problems+=("syncthing: folder $f is in error")
+        n=$(${pkgs.curl}/bin/curl -fsS -m 10 -H "X-API-Key: $st_key" \
+          "http://${config.services.syncthing.guiAddress}/rest/folder/errors?folder=$f" \
+          | ${pkgs.jq}/bin/jq '.errors | length' 2>/dev/null || echo 0)
+        [ "''${n:-0}" -gt 0 ] && problems+=("syncthing: $n file(s) in $f won't sync")
+      done
+    fi
+    w=/var/lib/drop-sort/waiting-since
+    if [ -e "$w" ] && [ $(( $(date +%s) - $(stat -c %Y "$w") )) -gt 259200 ]; then
+      problems+=("drop: still waiting on files for 3+ days, nothing is being sorted")
+    fi
+  '';
 }

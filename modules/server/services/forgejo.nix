@@ -166,8 +166,7 @@ in
     # fetch. Served from Caddy rather than Forgejo's customDir so it does
     # not depend on where a given release puts static overrides. The
     # crawlers that ignore robots.txt are what a Caddy rate limiter would
-    # be for later, which needs a plugin build via
-    # services.caddy.package = pkgs.caddy.withPlugins { ... }.
+    # be for later: one more plugin in caddy.nix's withPlugins build.
     handle /robots.txt {
       root * ${pkgs.writeTextDir "robots.txt" ''
         User-agent: *

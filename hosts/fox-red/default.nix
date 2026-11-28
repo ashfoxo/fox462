@@ -46,7 +46,8 @@
   boot.loader.grub = {
     enable = true;
     device = "/dev/sda";
-    # Rollback targets from the rescue console, now that reboots are unattended.
+    # Rollback targets from the rescue console. GC (common/nix.nix) keeps
+    # 30 days of generations; this caps how many reach the boot menu.
     configurationLimit = 20;
   };
 
@@ -55,6 +56,12 @@
   # Compressed swap in RAM: a spike gets room to breathe instead of the
   # kernel killing whichever service it picks. The VPS has no other swap.
   zramSwap.enable = true;
+
+  # Ignore routes and exit nodes pushed from the NetBird dashboard, as the
+  # laptop and fox-green do: otherwise whoever controls the account could
+  # steer this box's outbound traffic (bridges, restic) through their peer.
+  # Its Njalla token is tied to its own IP, so it needs no route.
+  services.netbird.clients.netbird.config.DisableClientRoutes = true;
 
   # This server's own Bitwarden key, "fox-red - main" (the rest: server/base.nix).
   users.users.arlo.openssh.authorizedKeys.keys = [
@@ -70,8 +77,9 @@
   # system.autoUpgrade is deliberately OFF for the rebuild. The old one
   # rebuilt from /etc/nixos/configuration.nix every night at 03:00, which
   # would quietly undo whatever was deployed from this flake that day. Every
-  # deploy comes from the workstation instead (deploy.sh), with
-  # `nix flake update` first so security fixes keep landing.
+  # deploy comes from the workstation instead (deploy.sh). deploy.sh does NOT
+  # update flake.lock: run `nix flake update` (or let the laptop's update
+  # check do it) before deploying, so security fixes keep landing.
   #
   # >>> A pinned release goes EOL silently. Calendar reminder: bump
   # >>> flake.nix to nixos-26.11 by DECEMBER 2026, and to 27.05 by JUNE 2027.

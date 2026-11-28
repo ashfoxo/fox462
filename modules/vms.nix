@@ -116,7 +116,7 @@ let
       launchers = [ { app = "login"; label = "Wi-Fi login page"; icon = "network-wireless"; } ];
     };
   };
-  # The host's LibreWolf settings (home/desktop/sandboxes.nix), for personal.
+  # LibreWolf with logins kept, for the personal VM.
   librewolfLogins = pkgs.librewolf.override {
     extraPrefs = ''
       lockPref("places.history.enabled", false);
@@ -393,8 +393,7 @@ in
       inherit (l) icon;
     }) vm.launchers) vms);
 
-  # Link types a VM app handles open there by default, not in a host app
-  # (the host's own Zoom claims zoommtg too).
+  # Link types a VM app handles open there by default, not in a host app.
   xdg.mime.defaultApplications = lib.mkMerge (lib.concatLists (lib.mapAttrsToList (name: vm:
     map (l: lib.genAttrs (map (s: "x-scheme-handler/${s}") (l.links or [ ])) (_: "vm-${name}-${l.app}.desktop"))
       vm.launchers) vms));
@@ -436,7 +435,29 @@ in
       StandardError = "journal";
       Environment = "PATH=${pkgs.socat}/bin";
     };
-  }) vms;
+  }) vms // {
+    # sys-vpn proves its kill switch at every start, but only in its own log
+    # (KILLSWITCH lines, below). A failure there would otherwise go unseen, so
+    # this turns one into a critical desktop notification. A failed tunnel
+    # cuts the internet anyway; this is for a leak that wouldn't.
+    sys-vpn-watch = {
+      description = "Desktop alert when sys-vpn's kill switch check fails";
+      partOf = [ "graphical-session.target" ];
+      after = [ "graphical-session.target" ];
+      wantedBy = [ "graphical-session.target" ];
+      serviceConfig = {
+        Restart = "always";
+        RestartSec = 30;
+        ExecStart = pkgs.writeShellScript "sys-vpn-watch" ''
+          ${pkgs.systemd}/bin/journalctl -f -n 0 -o cat -u microvm@sys-vpn \
+            | ${pkgs.gnugrep}/bin/grep --line-buffered "KILLSWITCH FAIL" \
+            | while IFS= read -r line; do
+                ${pkgs.libnotify}/bin/notify-send -u critical -a sys-vpn "sys-vpn: kill switch" "''${line#*KILLSWITCH }"
+              done
+        '';
+      };
+    };
+  };
   systemd.user.sockets = lib.concatMapAttrs (name: vm: {
     "waypipe-${name}-gate" = {
       description = "Window connections from VMs, for the ${name} VM";

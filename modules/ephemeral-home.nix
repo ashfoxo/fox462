@@ -24,7 +24,6 @@ let
     { directory = ".config/Yubico"; mode = "0700"; }   # u2f_keys: sudo and lock screen with the key
 
     # --- Sandboxed apps that keep state (sandboxes.nix: state = "disk" / "logins") ---
-    ".local/share/sandboxes/element"
     ".local/share/sandboxes/webapp-elk"
     ".local/share/sandboxes/prismlauncher"        # Minecraft worlds, synced by syncthing.nix
     ".local/share/whisper"                        # voice note speech model (public download)
@@ -68,9 +67,7 @@ in
     neededForBoot = true;   # impermanence wants its target mounted in the initrd
   };
 
-  # The on-disk @home (hardware-configuration.nix) stays mounted underneath, and
-  # impermanence wants everything under a persisted user home mounted early.
-  fileSystems."/home".neededForBoot = true;
+  # /home itself is on @root (wiped every boot); there is no @home any more.
 
   # tmpfs mounts as root; hand the top folder to arlo before anything uses it.
   systemd.tmpfiles.rules = [

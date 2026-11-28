@@ -64,9 +64,7 @@ lib.mkIf cfg.enable {
       "/home/arlo/${host}"
     ];
     exclude = cfg.exclude;
-    # Moved earlier so the worst-case start (01:50) leaves over an hour before
-    # the 03:00 upgrade window. The old 02:00 + 30m jitter was one slow run
-    # away from an unattended reboot landing mid-prune.
+    # 01:30 + up to 20m, clear of the Sunday 06:00 image pulls.
     timerConfig = {
       OnCalendar = "*-*-* 01:30:00";
       RandomizedDelaySec = "20m";
@@ -95,8 +93,8 @@ lib.mkIf cfg.enable {
   # run; raise the percentage while the repo is still small if you want fuller
   # coverage.
   #
-  # 1st of the month at 07:00 is clear of the 01:30 backup, the 03:00-05:00
-  # upgrade window, and the Sunday 06:00 image pulls.
+  # 1st of the month at 07:00 is clear of the 01:30 backup and the Sunday
+  # 06:00 image pulls.
   systemd.services.restic-check-offsite = {
     description = "Verify the offsite restic repository";
     # Repository and credentials are read back out of the backup job above

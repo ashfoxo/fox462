@@ -96,8 +96,10 @@ bind(mod .. " + K", exec("quick-commands"), "Commands: Copy one to paste into a 
 -----------------
 
 bind(mod .. " + Escape",    exec("loginctl lock-session"), "Session: Lock screen")
--- Panic: power off now, no questions, no grace period.
-bind(mod .. " + CTRL + SHIFT + Escape", exec("systemctl poweroff -i"), "Session: PANIC power off")
+-- Panic: power off now, no questions, no grace period. Works on the lock
+-- screen too. Forced (core/yubikey-removal.nix): services aren't stopped.
+bind(mod .. " + CTRL + SHIFT + Escape", exec("systemctl start --no-block panic-poweroff.service"),
+     "Session: PANIC power off", { locked = true })
 bind(mod .. " + SHIFT + E", hl.dsp.exit(),                 "Session: Log out of Hyprland")
 
 bind(mod .. " + SHIFT + S", exec('grim -g "$(slurp)" - | wl-copy'), "Screenshot: Region to clipboard")

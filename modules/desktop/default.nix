@@ -49,7 +49,7 @@
 
   ##### Hardware #####
   # Common to every graphical machine. CPU- or form-factor-specific bits are
-  # in modules/hardware/ (laptop.nix, nvidia.nix).
+  # in modules/hardware/ (laptop.nix).
   hardware.graphics.enable = true;
   hardware.graphics.enable32Bit = true;
   hardware.bluetooth.enable = true;

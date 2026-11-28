@@ -20,7 +20,16 @@
   # Same share as the music, which mounts as navidrome:navidrome. Group
   # write on the mount (music.nix) lets Audiobookshelf save episodes there.
   users.users.audiobookshelf.extraGroups = [ "navidrome" ];
-  systemd.services.audiobookshelf.after = [ "remote-fs.target" ];
+  # Same guard as Navidrome (music.nix): with the mount missing, podcast
+  # episodes would land on the 40 GB root disk and hide under the share once
+  # it mounts. navidrome-mount-retry starts it once the mount arrives late.
+  systemd.services.audiobookshelf = {
+    after = [ "remote-fs.target" ];
+    unitConfig = {
+      AssertPathIsMountPoint = "/mnt/music";
+      RequiresMountsFor = "/mnt/music";
+    };
+  };
 
   fox.server.privateSites.spoken.upstream = "127.0.0.1:13378";
 

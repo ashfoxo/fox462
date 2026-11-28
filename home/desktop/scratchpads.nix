@@ -33,7 +33,7 @@
   # Tuta web app (webapps.nix), matched on its site.
   { name = "mail"; key = "T"; class = ".*app\\.tuta\\.com.*"; cmd = "webapp-tuta"; }
 
-  # Matrix: Telegram, Discord DMs, Instagram and Google Messages come in
-  # through the bridges on fox-red, so they have no apps of their own here.
-  { name = "element"; chat = true; key = "C"; class = "^element-desktop$"; cmd = "element-desktop"; notify = "element"; }
+  # Matrix (Element) runs in the personal VM now, so it has no scratchpad
+  # and Super + C is free. The bar's +chat menu stays, empty until a chat
+  # app is listed here again.
 ]

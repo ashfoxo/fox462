@@ -20,7 +20,7 @@ in
 
   services.ytdl-sub.instances.youtube = {
     enable = true;
-    schedule = "*-*-* 07:30:00";   # after media-sync, clear of the music jobs
+    schedule = "*-*-* 07:30:00";   # clear of the backup and the music jobs
     readWritePaths = [ "/mnt/music/video" ];   # exists (jellyfin.nix); YouTube may not yet
     subscriptions = {
       __preset__ = {

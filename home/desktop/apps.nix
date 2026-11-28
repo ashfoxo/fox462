@@ -8,14 +8,15 @@
 # gets ~/torrents.
 #
 # Elsewhere:
-#   modules/desktop/programs.nix  CLI tools (ffmpeg, btop, adb, ...), Steam, and the two
-#                                 apps outside Mullvad: Zoom and the clean Firefox
+#   modules/desktop/programs.nix  CLI tools (ffmpeg, btop, adb, ...), Steam, and the
+#                                 clean Firefox (outside Mullvad)
+#   modules/vms.nix    browsers, chat, Zoom and qBittorrent, in VMs
 #   helpers.nix        Hyprland helpers (launcher, bar, lock, screenshots)
-#   webapps.nix        Chromium web apps (Tuta, Claude, Gmail, ...)
+#   webapps.nix        Chromium web apps (Tuta, Gmail, ...)
 #   dev.nix, filen.nix, voicenotes.nix
 
 # TODO: the unsandboxed apps below (standardnotes, typora, libreoffice,
-# darktable, kdenlive, feishin, zoom) could move into nixpak sandboxes, with
+# darktable, kdenlive, feishin) could move into nixpak sandboxes, with
 # their state in RAM where that is workable. Decide per app: documents and
 # photo libraries need a folder that survives. vscodium, bitwarden (SSH agent),
 # steam and fluent-reader (AppImage) can't be sandboxed this way.
@@ -55,7 +56,7 @@ in
     # Clean Firefox (unsandboxed, outside Mullvad) is in modules/desktop/programs.nix.
 
     # --- Communication ------------------------------------------------------
-    sandboxes.element-desktop  # Matrix (fox-red)
+    # Element (Matrix) runs in the personal VM (modules/vms.nix).
 
     # --- Media ---------------------------------------------------------------
     pkgs.feishin               # Navidrome music

@@ -5,6 +5,9 @@
   nix.gc = {
     automatic = true;
     dates = "daily";
-    options = "--delete-older-than 7d";
+    # 30 days, not 7: deploys and laptop updates land weeks apart, and at 7d
+    # the daily GC left only the current generation to roll back to.
+    # configurationLimit (boot.nix, fox-red/default.nix) is the real cap.
+    options = "--delete-older-than 30d";
   };
 }

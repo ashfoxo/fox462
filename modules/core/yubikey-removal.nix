@@ -58,6 +58,26 @@ in
     };
   };
 
+  # The panic key (hypr/binds.lua) starts this. A forced power-off skips
+  # stopping services, so the disk key leaves RAM in about a second, but it
+  # needs root: polkit lets arlo start this one unit and nothing else.
+  systemd.services.panic-poweroff = {
+    description = "Power off now, without stopping services";
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${systemctl} poweroff --force";
+    };
+  };
+  security.polkit.extraConfig = ''
+    polkit.addRule(function(action, subject) {
+      if (action.id == "org.freedesktop.systemd1.manage-units" &&
+          subject.user == "arlo" &&
+          action.lookup("unit") == "panic-poweroff.service" &&
+          action.lookup("verb") == "start")
+        return polkit.Result.YES;
+    });
+  '';
+
   # PRODUCT is "vendor/product/version" and, unlike ID_VENDOR_ID, is still
   # there when the device is removed.
   services.udev.extraRules = ''

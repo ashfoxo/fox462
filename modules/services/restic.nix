@@ -81,6 +81,11 @@ lib.mkIf cfg.enable {
       "/persist/home/arlo/.local/share/Trash"  # deleted files
       "**/.filen.trash.local"                  # Filen's local trash, changes while backing up
       "**/.Trash-*"                            # desktop trash folders (Filen's got nested into itself)
+      # Keys that open everything else. Kept out so the backup can't hand
+      # them over too: the sops key is in Bitwarden, and Secure Boot keys
+      # are made new and re-enrolled on a reinstall.
+      "/persist/var/lib/sops-nix"
+      "/persist/var/lib/sbctl"
     ] ++ cfg.extraExclude;
 
     # Also skip any directory containing a CACHEDIR.TAG file, which is the
@@ -129,6 +134,55 @@ lib.mkIf cfg.enable {
     unitConfig = {
       StartLimitIntervalSec = "6h";
       StartLimitBurst = 5;
+    };
+  };
+
+  # ---------------------------------------------------------------------------
+  # Monthly read-back
+  # ---------------------------------------------------------------------------
+  # A good upload says nothing about whether the repository can be restored.
+  # This reads back a random 5% of the data each month (as fox-red's
+  # restic-check-offsite does), so corruption shows up now, not at restore
+  # time. Its result goes in the bar's backup item: "failed" there means
+  # either the backup or this check; the dropdown's note says which.
+  systemd.services.restic-check-s3 = {
+    description = "Read back part of the laptop's restic repository";
+    after = [ "network-online.target" ];
+    wants = [ "network-online.target" ];
+    # Repository and credentials come from the backup job, so they can't drift.
+    environment = {
+      RESTIC_REPOSITORY = config.services.restic.backups.s3.repository;
+      RESTIC_PASSWORD_FILE = config.services.restic.backups.s3.passwordFile;
+    };
+    serviceConfig = {
+      Type = "oneshot";
+      EnvironmentFile = config.services.restic.backups.s3.environmentFile;
+      StateDirectory = "restic-status";
+      StateDirectoryMode = "0755";
+      # A network blip fails it too; try again before calling it a failure.
+      Restart = "on-failure";
+      RestartSec = "30min";
+    };
+    unitConfig = {
+      StartLimitIntervalSec = "6h";
+      StartLimitBurst = 3;
+    };
+    script = ''
+      out=/var/lib/restic-status/check-result
+      if ${pkgs.restic}/bin/restic check --read-data-subset=5%; then
+        echo "ok repository read back fine on $(date +%F)" > "$out"
+      else
+        echo "failed repository check failed on $(date +%F) (journalctl -u restic-check-s3)" > "$out"
+        exit 1
+      fi
+    '';
+  };
+  systemd.timers.restic-check-s3 = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnCalendar = "monthly";
+      Persistent = true;          # the laptop is often off on the 1st
+      RandomizedDelaySec = "1h";
     };
   };
 }

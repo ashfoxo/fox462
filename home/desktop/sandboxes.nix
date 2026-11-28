@@ -28,8 +28,8 @@ let
   # extraBindRw: a function of sloth (nixpak's path helpers) returning more
   # read-write binds, e.g. sloth: [ [ host-path sandbox-path ] ].
   # secrets: may talk to the host's secret service (pass-secret-service, home/default.nix),
-  # for apps that keep their database key in the keyring (Element). Note it is
-  # one shared keyring: the app can ask for any secret in it, not just its own.
+  # for apps that keep their database key in the keyring. Nothing uses it now:
+  # it is one shared keyring, so the app could ask for any secret in it.
   makeGuiSandbox = { package, name, state ? "ram", persist ? [ ], extraBindRw ? (_sloth: []), extraDev ? [], extraEnv ? {}, rawPipeWire ? false, machineId ? false, network ? true, secrets ? false }:
     (mkNixPak {
       config = { sloth, ... }: {
@@ -153,37 +153,12 @@ in
   # --- Communication ---
   # Telegram, Discord (Vesktop) and Zoom for calls run in the calls VM (modules/vms.nix).
 
-  # Element's login, message cache and E2EE keys are one store: it stays on disk.
-  # Its database key goes in the host keyring, so the DB is useless without it.
-  # The sandbox has no xdg-open, and Element's login (OIDC) opens the browser
-  # with it. This one asks the host's desktop portal to open the link instead,
-  # with "ask" so you pick the browser: the system default is Mullvad, which
-  # can't hand the login back to Element, so pick the clean Firefox.
-  element-desktop = makeGuiSandbox {
-    package = let
-      element = pkgs.element-desktop.override { commandLineArgs = "--password-store=gnome-libsecret"; };
-      xdgOpen = pkgs.writeShellScriptBin "xdg-open" ''
-        exec ${pkgs.glib.bin}/bin/gdbus call --session \
-          --dest org.freedesktop.portal.Desktop --object-path /org/freedesktop/portal/desktop \
-          --method org.freedesktop.portal.OpenURI.OpenURI "" "$1" "{'ask': <true>}" > /dev/null
-      '';
-    in pkgs.symlinkJoin {
-      name = "element-desktop-xdg-open";
-      paths = [ element ];
-      nativeBuildInputs = [ pkgs.makeWrapper ];
-      postBuild = ''
-        wrapProgram $out/bin/element-desktop --prefix PATH : ${xdgOpen}/bin
-      '';
-      meta.mainProgram = "element-desktop";
-    };
-    name = "element"; machineId = true; state = "disk"; secrets = true;
-  };
+  # Element runs in the personal VM (modules/vms.nix), not here: a host
+  # sandbox with secrets = true could ask the keyring for every secret.
 
   # --- Downloads ---
-  # qBittorrent downloads into ~/torrents, the same path inside and outside
-  # the sandbox. apps.nix points its save path there; restic.nix leaves it
-  # out of backups. It can also still see ~/Shared like every sandbox.
-  # qBittorrent runs in the torrent VM (modules/vms.nix).
+  # qBittorrent runs in the torrent VM (modules/vms.nix) and downloads into
+  # ~/torrents, which restic.nix leaves out of backups.
 
   # Firefox and Feishin used to be here. Firefox is now the unsandboxed
   # "clean" browser (modules/desktop/programs.nix); Feishin runs unsandboxed (apps.nix).
@@ -194,7 +169,6 @@ in
   # browser profile: separate cookies, logins and storage. No --user-data-dir
   # needed. Not installed directly; webapps.nix wraps each in a launcher.
   # Photos and email: logins kept in RAM only, so a seized laptop holds none.
-  # Claude joins them as the last step of the audit work.
   webapp-ente    = makeWebApp "webapp-ente" { keepLogin = false; };
   webapp-tuta    = makeWebApp "webapp-tuta" { keepLogin = false; };
   webapp-elk     = makeWebApp "webapp-elk" { };

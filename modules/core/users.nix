@@ -26,6 +26,14 @@
   # fox-red's copy or its backups needs them.
   sops.secrets.syncthing-sync-password.owner = "arlo";
   sops.secrets.syncthing-minecraft-instances-password.owner = "arlo";
+  # Syncthing's web UI login (home/desktop/syncthing.nix). Its own file, not
+  # in secrets.yaml, so it can be made without decrypting the rest. Read it
+  # with: sudo cat /run/secrets/syncthing-gui-password
+  sops.secrets.syncthing-gui-password = {
+    sopsFile = ../../secrets/syncthing-gui-password;
+    format = "binary";
+    owner = "arlo";
+  };
   # Unlocks the T7's moose-amber partition without a prompt (udiskie,
   # home/desktop/helpers.nix).
   sops.secrets.moose-amber-key.owner = "arlo";

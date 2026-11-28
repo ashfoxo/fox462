@@ -88,7 +88,8 @@ Row {
     UnitStatus {
         id: backupStatus
         unit: "restic-backups-s3"
-        args: ["/var/lib/restic-status/last-success"]   // stamped by modules/services/restic.nix
+        // Stamp and monthly check result, both from modules/services/restic.nix.
+        args: ["/var/lib/restic-status/last-success", "/var/lib/restic-status/check-result"]
     }
     UnitStatus {
         id: updateStatus
