@@ -51,6 +51,9 @@ let
     ".config/Electron"                       # Filen's IndexedDB (and any Electron app with the default name)
     ".local/share/Steam" ".steam"
     ".config/chirp"
+    ".js8call"                               # JS8Call config and QSO log
+    ".fldigi"                                # fldigi config, macros, logbook
+    ".config/pat"                            # Winlink login and message store
     ".local/share/direnv"                    # which .envrc files you allowed
     ".config/syncthing" ".local/state/syncthing"
     ".config/helix"

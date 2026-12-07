@@ -89,8 +89,14 @@ in
     pkgs.kdePackages.kdenlive
 
     # --- Radio -------------------------------------------------------------
-    pkgs.chirp
-    pkgs.wsjtx
+    pkgs.chirp                # programming
+    pkgs.wsjtx                # ft8
+    pkgs.fldigi               # most digital modes
+    pkgs.js8call              # JS8 keyboard mode (improved fork)
+    pkgs.klog                 # logging (cqrlog is gone from nixpkgs: unmaintained, gtk2)
+    pkgs.direwolf             # packet TNC (Pat's Ardop/AX.25 side)
+    pkgs.pat                  # Winlink client
+    pkgs.hamlib               # rigctl/rigctld for CAT control
 
     # --- Games ---------------------------------------------------------------
     sandboxes.prismlauncher    # Steam is in modules/desktop/programs.nix

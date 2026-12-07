@@ -40,6 +40,16 @@
       # Storage
       # No hash: it differs between USB 2 and USB 3 ports. The serial pins it.
       allow id 04e8:61fb serial "S6NRNS0XA18467X" name "PSSD T7 Shield" with-interface { 08:06:50 08:06:62 }
+
+      # Radio: Xiegu X6100. Its internal hub (no serial; hash pins it) fans
+      # out to the two serial ports and the sound card below.
+      allow id 05e3:0608 serial "" name "USB2.0 Hub" hash "Xx4NMpaW1qI7RdzCbvAFz0fkV85X3YiKSWc2anf6A7w=" with-interface 09:00:00
+      # The two serial ports; SERIAL-B at 19200 baud is the CAT control one.
+      # The serial number pins this radio.
+      allow id 1a86:55d2 serial "535C005986" name "USB Dual_Serial" hash "ePYOl8B5qtaQv4l6CdLBLLfPyiXCUcKdVrSGHwh4290=" with-interface { 02:02:01 0a:00:00 02:02:01 0a:00:00 }
+      # The sound card for the digital modes. No serial; the hash and the
+      # audio/HID interface list pin it.
+      allow id 0d8c:0012 serial "" name "USB Audio Device" hash "Wi/fR1vJuq3PcLkMY4ICEDtjUIJ4SjoO3LkFP3DrTlU=" with-interface { 01:01:00 01:02:00 01:02:00 01:02:00 01:02:00 03:00:00 }
     '';
   };
 }
