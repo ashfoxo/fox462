@@ -30,7 +30,7 @@
     "xt_tcpudp" "wireguard" "tun"
     "bnep" "rfcomm" "hidp"
     "fuse" "usb_storage" "uas" "sd_mod" "exfat" "ext4" "nls_utf8"
-    "snd_usb_audio" "cdc_ether" "cdc_ncm" "rndis_host"
+    "snd_usb_audio" "cdc_acm" "cdc_ether" "cdc_ncm" "rndis_host"
   ];
 
   # Wipe memory on allocation and free, so freed secrets don't linger in RAM
