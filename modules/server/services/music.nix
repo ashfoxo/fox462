@@ -22,7 +22,7 @@ in
 {
   # storagebox-creds   username= / password= for the CIFS mount
   # navidrome.env      ND_PASSWORDENCRYPTIONKEY=. Must never change; a copy
-  #                    lives in Bitwarden.
+  #                    lives in the password manager.
   # navidrome-api.env  ND_USER= / ND_PASSWORD= for an admin account, used by
   #                    the nightly similar-songs check.
   # audiomuse.env      POSTGRES_PASSWORD= for AudioMuse's own database,
@@ -150,7 +150,7 @@ in
         #
         # ONE-TIME ONLY. Navidrome re-encrypts every password on the first
         # start after this is set, and changing it afterwards locks every
-        # account out permanently. A copy lives in Bitwarden.
+        # account out permanently. A copy lives in the password manager.
         environmentFiles = [ "/run/secrets/navidrome.env" ];
         environment = {
           ND_SCANSCHEDULE = "1h";

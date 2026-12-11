@@ -9,7 +9,7 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
     # Only for packages that should run ahead of the stable release (NetBird,
-    # MakeMKV, Matrix bits). Nothing else follows it, and the system itself stays on stable.
+    # MakeMKV). Nothing else follows it, and the system itself stays on stable.
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     home-manager = {
@@ -79,8 +79,8 @@
       # A new machine: add hosts/<name>/ and one line here.
       nixosConfigurations = {
         fox-amber   = mkHost "fox-amber";     # laptop (hostName: workstation)
-        fox-red     = mkHost "fox-red";       # server (Hetzner VPS)
-        fox-green   = mkHost "fox-green";     # server (RackNerd VPS, New York): watches fox-red, exit nodes
+        fox-red     = mkHost "fox-red";       # server (VPS)
+        fox-green   = mkHost "fox-green";     # server (US VPS): watches fox-red, exit nodes
         fox-copper  = mkHost "fox-copper";    # server (spare laptop at home, bare metal)
       };
 

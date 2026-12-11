@@ -131,7 +131,7 @@ in
       # identifier and a login handle only -- nothing is sent to it, INCLUDING
       # password resets. With registration disabled, /user/login is the entire
       # auth surface and there is no recovery path but the CLI. Put TOTP on
-      # the account and keep the password in Bitwarden.
+      # the account and keep the password in the password manager.
       mailer.ENABLED = false;
     };
   };

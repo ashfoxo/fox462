@@ -33,7 +33,13 @@
   # Tuta web app (webapps.nix), matched on its site.
   { name = "mail"; key = "T"; class = ".*app\\.tuta\\.com.*"; cmd = "webapp-tuta"; }
 
-  # Matrix (Element) runs in the personal VM now, so it has no scratchpad
-  # and Super + C is free. The bar's +chat menu stays, empty until a chat
-  # app is listed here again.
+  # Chat in the terminal (apps.nix). chat = true: hidden at login, collected
+  # in the bar's +chat menu. First run: log in inside the scratchpad — tg
+  # prompts, discordo shows a Password tab, `instagram-cli auth login --username`.
+  { name = "tg";      key = "C"; class = "^dev\\.arlo\\.tg$"; chat = true;
+    cmd = "ghostty --class=dev.arlo.tg --gtk-single-instance=false -e tg"; }
+  { name = "discord"; key = "G"; class = "^dev\\.arlo\\.discord$"; chat = true;
+    cmd = "ghostty --class=dev.arlo.discord --gtk-single-instance=false -e discordo"; }
+  { name = "insta";   key = "H"; class = "^dev\\.arlo\\.insta$"; chat = true;
+    cmd = "ghostty --class=dev.arlo.insta --gtk-single-instance=false -e instagram-cli chat"; }
 ]

@@ -17,8 +17,8 @@ import yaml
 # description in the config); a missing one just shows nothing.
 DESCRIPTIONS = {
     "fox-amber": "laptop (Dell Latitude); hostName workstation",
-    "fox-red": "main server, Hetzner VPS in Germany: the services",
-    "fox-green": "RackNerd VPS in New York: watches fox-red, phone exit nodes, Syncthing relay",
+    "fox-red": "main server: the services",
+    "fox-green": "US VPS: watches fox-red, phone exit nodes, Syncthing relay",
     "fox-copper": "spare laptop at home: DVD ripping (being retired)",
     "arlofox.net": "blog (Astro, static)",
     "git.arlofox.net": "Forgejo",
@@ -27,7 +27,6 @@ DESCRIPTIONS = {
     "foxgreen": "Gatus dashboard",
     "indexers": "Prowlarr (torrent trackers)",
     "jellyfin": "Jellyfin (movies, TV, YouTube)",
-    "matrix": "continuwuity + bridges",
     "movies": "Radarr",
     "tv": "Sonarr",
     "muse": "AudioMuse-AI",
@@ -35,13 +34,12 @@ DESCRIPTIONS = {
     "request": "Seerr (requests)",
     "rss": "Miniflux",
     "spoken": "Audiobookshelf (podcasts, audiobooks)",
-    "stickers": "Matrix sticker picker",
 }
 
 # Age recipients that aren't a host's own key.
 KEY_LABELS = {
-    "age16klnn554dqc3wfz5frma6trwd5p72m8l9f6xsxjev6rq76u50dssddu635": "shared personal key (Bitwarden; /persist/var/lib/sops-nix on each personal machine)",
-    "age17pt5w706p9xlp7qytmwwuf3jpncre7vls5a4uyqsykwlpgx4n5kslw957h": "workstation key (Bitwarden)",
+    "age16klnn554dqc3wfz5frma6trwd5p72m8l9f6xsxjev6rq76u50dssddu635": "shared personal key (/persist/var/lib/sops-nix on each personal machine)",
+    "age17pt5w706p9xlp7qytmwwuf3jpncre7vls5a4uyqsykwlpgx4n5kslw957h": "workstation key",
 }
 
 TITLES = {

@@ -7,7 +7,7 @@
 #
 # It asks for two secrets and stores them only in Syncthing's own config:
 #   - the relay token   (laptop: see hosts/fox-green/secrets/syncthing-relay-token)
-#   - the minecraft-instances folder password (Bitwarden / sops)
+#   - the minecraft-instances folder password (password manager / sops)
 # Nothing secret is written to disk outside that config.
 
 $ErrorActionPreference = 'Stop'

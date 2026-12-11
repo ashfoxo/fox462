@@ -37,8 +37,8 @@ which updates it soonest, so `nix flake update` and deploy.
 ## Encoding a big backlog on a rented server
 
 The laptop encodes a DVD in well under its running time, but 1080p takes it
-hours per episode. For a backlog, rent a Hetzner Cloud server with dedicated
-vCPUs (CCX line, Ubuntu), run the same script there, and delete the server
+hours per episode. For a backlog, rent a cloud server with dedicated
+vCPUs (Ubuntu), run the same script there, and delete the server
 after. Stop the laptop's nightly run meanwhile, or both encode the same files:
 `sudo systemctl stop media-encode.timer` (start it again after).
 
@@ -108,14 +108,14 @@ partlabels and LUKS name (`copper-*`, `cryptcopper`) differ from fox-amber's,
 so this can't touch fox-amber's own disk. Everything on the drive is lost;
 `/persist` holds the server's state, so back it up first if it matters.
 
-**1. The host key**, from Bitwarden ("fox-copper - host key"). With it, the
+**1. The host key**, from the password manager. With it, the
 secrets in `secrets/` still decrypt and nothing needs re-encrypting:
 
 ```bash
 k=$(mktemp -d)
 install -d -m 755 "$k/persist/etc/ssh"
 install -m 600 /dev/null "$k/persist/etc/ssh/ssh_host_ed25519_key"
-# paste the key from Bitwarden into that file, then:
+# paste the key from the password manager into that file, then:
 ssh-keygen -y -f "$k/persist/etc/ssh/ssh_host_ed25519_key" > "$k/persist/etc/ssh/ssh_host_ed25519_key.pub"
 ```
 

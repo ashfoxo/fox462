@@ -100,7 +100,7 @@
   # wpa_supplicant reads the file itself, as its own user.
   sops.secrets."wifi.env".owner = "wpa_supplicant";
 
-  # This server's own Bitwarden key, "fox-copper - main", once you make one
+  # This server's own SSH key pair, once you make one
   # (the rest: server/base.nix).
   # users.users.arlo.openssh.authorizedKeys.keys = [ "ssh-ed25519 ..." ];
 

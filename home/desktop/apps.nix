@@ -10,7 +10,7 @@
 # Elsewhere:
 #   modules/desktop/programs.nix  CLI tools (ffmpeg, btop, adb, ...), Steam, and the
 #                                 clean Firefox (outside Mullvad)
-#   modules/vms.nix    browsers, chat, Zoom and qBittorrent, in VMs
+#   modules/vms.nix    browsers, Zoom/Teams and qBittorrent, in VMs
 #   helpers.nix        Hyprland helpers (launcher, bar, lock, screenshots)
 #   webapps.nix        Chromium web apps (Tuta, Gmail, ...)
 #   dev.nix, filen.nix, voicenotes.nix
@@ -28,6 +28,20 @@ let
     extraGpuEnv = osConfig.fox.desktop.sandboxGpuEnv;
   };
   term = (import ../../lib/palette.nix).for "ghostty";
+
+  # instagram-cli (github.com/supreme-gg-gg/instagram-cli): unofficial
+  # Instagram TUI, not in nixpkgs. Needs Node 22+.
+  instagram-cli = pkgs.buildNpmPackage rec {
+    pname = "instagram-cli";
+    version = "2.2.0";
+    src = pkgs.fetchFromGitHub {
+      owner = "supreme-gg-gg";
+      repo = "instagram-cli";
+      tag = "ts-v${version}";
+      hash = "sha256-1k2HxqnwaBdIjDC4vfK9Nb4FsvLYL/Ii+BdHDwatvWc=";
+    };
+    npmDepsHash = "sha256-uLoLQysBIxIFeUbxahDk6ZI1qNiJ0JGlG/nqjge77r0=";
+  };
 in
 {
   # Ghostty's colours, from palette.nix. The 16 ANSI colours: black, red,
@@ -56,7 +70,13 @@ in
     # Clean Firefox (unsandboxed, outside Mullvad) is in modules/desktop/programs.nix.
 
     # --- Communication ------------------------------------------------------
-    # Element (Matrix) runs in the personal VM (modules/vms.nix).
+    # Chat in the terminal, as scratchpads (scratchpads.nix): Telegram (tg),
+    # Discord (discordo) and Instagram (instagram-cli). Both unofficial —
+    # discordo is a self-bot, Instagram forbids third-party clients — an
+    # accepted risk. Their state persists (modules/ephemeral-home.nix).
+    pkgs.tg
+    pkgs.discordo
+    instagram-cli
 
     # --- Media ---------------------------------------------------------------
     pkgs.feishin               # Navidrome music

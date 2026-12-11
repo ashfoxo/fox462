@@ -1,6 +1,6 @@
 # fox-green
 
-The NixOS configuration for **fox-green**, a small RackNerd VPS in New York
+The NixOS configuration for **fox-green**, a small US VPS
 (2 vCPU, 2 GB RAM, 35 GB disk). It does two jobs, and is built so that
 neither depends on the other server, fox-red:
 
@@ -13,11 +13,10 @@ neither depends on the other server, fox-red:
 It also runs a small private Syncthing relay, the one way fox-grey (a
 Windows PC off NetBird, used for Minecraft) reaches fox-red.
 
-New York, because the phone's carrier appears to run its network on AWS and
-hand traffic to the internet around Ashburn, Virginia. That's a best guess
-from latency and traceroutes, not something the carrier publishes. If it's
-right, a server a few milliseconds from there adds almost nothing to the
-phone's latency, wherever the phone is.
+The VPS sits near where the phone's carrier hands traffic to the internet.
+That placement is a best guess from latency and traceroutes, not something
+the carrier publishes. If it's right, it adds almost nothing to the phone's
+latency, wherever the phone is.
 
 ## What runs here
 
@@ -48,7 +47,7 @@ the server is in this repo, so rebuilding it from scratch is the restore.
 ## The exit nodes
 
 ```
-phone ─NetBird─► wt0 ─ rule: from wt0, use table 51 ─► wg-mullvad ─► a Mullvad server in New York
+phone ─NetBird─► wt0 ─ rule: from wt0, use table 51 ─► wg-mullvad ─► a nearby Mullvad server
                         table 51 ends in a blackhole: no tunnel, no traffic
 
 phone ─NetBird─► wt1, in its own network namespace ─► veth ─► host ─► the server's own IP
@@ -82,8 +81,8 @@ phone's traffic is dropped rather than sent out unprotected. The rules and
 the blackhole are never removed, not even during a deploy.
 
 **Which Mullvad server.** None is fixed in the config. `mullvad-rotate`
-reads Mullvad's own server list and picks a random active one in New York
-(`exitNodes.mullvad.city`). It runs when the tunnel comes up and every 4
+reads Mullvad's own server list and picks a random active one in its
+configured city (`exitNodes.mullvad.city`). It runs when the tunnel comes up and every 4
 hours on the hour (`rotateEveryHours`). Every minute, `mullvad-watch` pings through the tunnel;
 after two silent minutes it switches to another server and sends a quiet
 alert. A WireGuard key works on every Mullvad server, so switching only
@@ -135,7 +134,7 @@ the blackhole is missing, or if the direct exit's namespace has no way out.
 | Path | What it is |
 | --- | --- |
 | `hosts/fox-green/default.nix` | This host: its name, user, Mullvad addresses, and the services it runs |
-| `hosts/fox-green/hardware-configuration.nix`, `networking.nix` | Disk, boot and network, from `nixos-generate-config` and the network RackNerd set up |
+| `hosts/fox-green/hardware-configuration.nix`, `networking.nix` | Disk, boot and network, from `nixos-generate-config` and the network the provider set up |
 | `hosts/fox-green/secrets/`, `.sops.yaml` | Its encrypted secrets, and who can decrypt them |
 | `modules/server/services/exit-nodes.nix` | Both exit nodes and their health checks |
 | `modules/server/mullvad-rotate.nix` | The Mullvad server rotation, shared with fox-red's torrent tunnel |

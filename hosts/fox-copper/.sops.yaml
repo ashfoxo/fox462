@@ -1,5 +1,6 @@
 # Who can decrypt fox-copper's secrets: your workstation and fox-copper (its
-# host key, /persist/etc/ssh/ssh_host_ed25519_key; private half in Bitwarden).
+# host key, /persist/etc/ssh/ssh_host_ed25519_key; private half in the
+# password manager).
 creation_rules:
   - path_regex: ^secrets/
     key_groups:

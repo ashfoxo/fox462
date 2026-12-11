@@ -4,7 +4,7 @@
   sops.defaultSopsFile = ../../secrets/secrets.yaml;
 
   # One key for every personal machine's secrets: an ed25519 key made just
-  # for this, kept in Bitwarden and copied to the same path on each machine
+  # for this, kept in the password manager and copied to the same path on each machine
   # (root-only, no passphrase: nobody is there to type one at boot). Its
   # public half is the age key in .sops.yaml.
   #
@@ -22,7 +22,7 @@
   };
 
   # Syncthing folder passwords: fox-red gets these folders only encrypted
-  # (home/desktop/syncthing.nix). Also in Bitwarden: restoring
+  # (home/desktop/syncthing.nix). Also in the password manager: restoring
   # fox-red's copy or its backups needs them.
   sops.secrets.syncthing-sync-password.owner = "arlo";
   sops.secrets.syncthing-minecraft-instances-password.owner = "arlo";

@@ -14,7 +14,6 @@
     ../../modules/server/services/forgejo.nix
     ../../modules/server/services/gatus.nix
     ../../modules/server/services/jellyfin.nix
-    ../../modules/server/services/matrix.nix
     ../../modules/server/services/miniflux.nix
     ../../modules/server/services/mollysocket.nix
     ../../modules/server/services/music.nix
@@ -63,7 +62,7 @@
   # Its Njalla token is tied to its own IP, so it needs no route.
   services.netbird.clients.netbird.config.DisableClientRoutes = true;
 
-  # This server's own Bitwarden key, "fox-red - main" (the rest: server/base.nix).
+  # This server's own SSH key pair (the rest: server/base.nix).
   users.users.arlo.openssh.authorizedKeys.keys = [
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOTGiuFvi1cEpBHjp5KXTf4r5ElMoo+YTgqbQx82r2CB"
   ];

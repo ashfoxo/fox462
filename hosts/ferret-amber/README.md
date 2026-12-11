@@ -1,6 +1,6 @@
 # ferret-amber
 
-The phone: a Pixel 10 running [GrapheneOS](https://grapheneos.org). It isn't
+The phone: a Pixel running [GrapheneOS](https://grapheneos.org). It isn't
 built by this flake (there's no NixOS on it, so this folder holds only this
 README), but it's part of the same setup. It reaches the servers over
 NetBird, sends all its traffic out through fox-green, and shares `~/sync`
@@ -32,14 +32,15 @@ around privacy: by its own account it keeps little about its subscribers,
 and porting the number out needs a recovery passphrase, which should make a
 SIM-swap takeover harder. Its app asks for background location, for its Network Lock feature. Cape has not received **any third-party audits**.
 
-As best I can tell from latency and traceroutes, Cape's core network runs
-in AWS and reaches the internet around Ashburn, Virginia. That guess is why
-fox-green is in New York ([fox-green](../fox-green/README.md)). If it's
-wrong, the exit nodes still work, just with a little more latency.
+As best I can tell from latency and traceroutes, the carrier's core network
+runs on a large cloud provider and reaches the internet in one fixed region.
+That guess is why fox-green sits where it does
+([fox-green](../fox-green/README.md)). If it's wrong, the exit nodes still
+work, just with a little more latency.
 
 ## Hardening
 
-- **GrapheneOS** on a **Pixel 10**, with its defaults kept: verified boot
+- **GrapheneOS** on a **Pixel**, with its defaults kept: verified boot
   with the hardware security chip, and the phone's storage encrypted until
   first unlock.
 - **USB-C set to charging only**, so a cable can't carry data while the phone
@@ -67,7 +68,7 @@ restored onto a replacement phone if the phone goes.
 | Syncthing-Fork | fox-red, and the laptop when it's on | the `sync` folder in internal storage; fox-red only ever gets it encrypted |
 | Molly (Signal) | Signal, with push through MollySocket and ntfy on fox-red | no Google push |
 | ntfy | `ntfy.emberfox.net` | server alerts and Molly's push |
-| Standard Notes | Standard Notes' own cloud | paid plan, end-to-end encrypted; kept off fox-den on purpose, as an off-site copy of recovery information |
+| Standard Notes | Standard Notes' own cloud | paid plan, end-to-end encrypted; kept off fox-den on purpose |
 | Music, podcasts and video players | `music.`, `spoken.`, `jellyfin.` | NetBird only |
 | Gadgetbridge | nothing online | exports to `sync`, charted on the laptop by `health` |
 

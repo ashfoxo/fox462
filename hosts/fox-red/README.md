@@ -1,8 +1,8 @@
 # fox-red
 
-The NixOS configuration for **fox-red**, a Hetzner VPS (4 vCPU, 8 GB RAM,
-40 GB disk, plus a 1 TB Storage Box for music, podcasts, audiobooks and
-video).
+The NixOS configuration for **fox-red**, a rented VPS (4 vCPU, 8 GB RAM,
+40 GB disk, plus a 1 TB network-storage mount for music, podcasts, audiobooks
+and video).
 The whole server is built from this repo: one flake, shared server modules,
 encrypted secrets, and a deploy script. fox-red was rebuilt in place in
 autumn 2026.
@@ -28,8 +28,6 @@ services other devices have to reach from anywhere are public.
 | Prowlarr (torrent trackers) | indexers.emberfox.net | NetBird | NixOS module |
 | qBittorrent | — (WebUI from fox-red only, see Requests) | — | NixOS module, in the Mullvad-only `qbt` namespace |
 | Gatus | foxred.emberfox.net | NetBird | NixOS module |
-| Matrix (continuwuity + Telegram, Discord, Instagram, Google Messages, Signal bridges) | matrix.emberfox.net | NetBird | NixOS modules |
-| Sticker picker for Matrix (static page) | stickers.emberfox.net | NetBird | Caddy file_server |
 | Syncthing (Minecraft instances, `~/sync`) | port 22000; dials fox-grey through fox-green's relay | NetBird | NixOS module |
 | SSH | fox-red | anywhere, keys only | — |
 
@@ -51,7 +49,7 @@ NetBird interface only, it also opens TCP 22000 for Syncthing.
      /current         (blog builds)                              (Podman "music" net)   Audiobookshelf
 ```
 
-The music, audiobooks and video all live on the Storage Box, mounted at
+The music, audiobooks and video all live on the storage mount, mounted at
 `/mnt/music` over encrypted SMB; only the apps' own state is on the VPS.
 
 - **Private names.** DNS for `*.emberfox.net` points at fox-red's NetBird
@@ -65,10 +63,10 @@ The music, audiobooks and video all live on the Storage Box, mounted at
   one step. A failed build leaves the live site alone and sends an ntfy
   alert. Old Ghost links (`/rss/`, `/content/images/…`) redirect.
 - **Drop folder.** New media goes into `~/drop/{Music,Audiobooks,Movies,TV}`
-  on the laptop. Syncthing brings it to the Storage Box, and `drop-sort`
+  on the laptop. Syncthing brings it to the storage mount, and `drop-sort`
   (02:00) files it once it has fully arrived (`services/syncthing.nix`):
   music into the library, audiobooks into `spoken`, video into
-  `/mnt/music/video`. The drop folder itself sits on the Storage Box, so a
+  `/mnt/music/video`. The drop folder itself sits on the storage mount, so a
   big movie can't fill the VPS disk. The laptop empties its copy after 3
   days; its Filen app backs `~/drop` up.
 - **Video.** Jellyfin serves `/mnt/music/video/{Movies,TV,YouTube}` without
@@ -85,19 +83,6 @@ The music, audiobooks and video all live on the Storage Box, mounted at
 - **No Docker.** The few containers run under Podman with fully qualified
   images, no daemon.
 
-## Matrix
-
-One inbox for Telegram, Discord DMs, Instagram, Google Messages (SMS and
-RCS, relayed by the phone) and Signal (a linked device) (`services/matrix.nix`).
-continuwuity is the homeserver: one user (`@arlo:emberfox.net`), no
-federation, no registration, reachable only over NetBird. Bridging Signal
-means its end-to-end encryption stops at this box: an accepted trade-off.
-
-The bridges decrypt everything on this box, and their folders hold live
-logins to every bridged account. Media goes to a `matrix` folder on the Storage Box
-(`/mnt/matrix-media`). continuwuity won't start without that mount, so
-media never lands on the VPS disk.
-
 ## Requests
 
 Ask for a movie or show at request.emberfox.net. Sonarr (TV) or Radarr
@@ -109,7 +94,7 @@ so seeding costs no extra space.
 ```
 request. ─► tv. / movies. ─► indexers. (tracker search, from fox-red's own IP)
                   │
-                  └─► qBittorrent, in namespace qbt ─► wg-qbt ─► Mullvad (Germany)
+                  └─► qBittorrent, in namespace qbt ─► wg-qbt ─► Mullvad
                          │
      /mnt/music/torrents/complete ──hardlink──► /mnt/music/video/{TV,Movies}
 ```
@@ -119,7 +104,7 @@ request. ─► tv. / movies. ─► indexers. (tracker search, from fox-red's o
   WireGuard tunnel. If the tunnel goes down, the namespace has no route at
   all (the kill switch). From there qBittorrent can't reach the host, the
   LAN or NetBird. It sees only `/mnt/music/torrents`, not the library.
-- **Mullvad server.** A random German one, changed every 6 hours on the
+- **Mullvad server.** A random one in the server's region, changed every 6 hours on the
   hour (`fox.server.torrent.mullvad.rotateEveryHours` in `default.nix`), and
   whenever it stops answering. It uses the shared
   `modules/server/mullvad-rotate.nix`, like fox-green's exit node. Its key
@@ -240,10 +225,10 @@ uses it. If
 fox-red is ever reinstalled, its new host key must be added to `.sops.yaml`
 and the secrets re-encrypted (`sops updatekeys`) before the first deploy.
 
-Kept outside this repo, in Bitwarden: the age key, the SSH keys, the restic
-password, and `ND_PASSWORDENCRYPTIONKEY` (Navidrome's stored passwords are
-useless without it). arlo's login password is not backed up anywhere on the
-server; after a bare-metal restore, reset it from the Hetzner console.
+Kept outside this repo, in a password manager: the age key, the SSH keys, the
+restic password, and `ND_PASSWORDENCRYPTIONKEY` (Navidrome's stored passwords
+are useless without it). arlo's login password is not backed up anywhere on the
+server; after a bare-metal restore, reset it from the provider's console.
 
 ## Backups
 
@@ -251,7 +236,7 @@ restic, nightly at 01:30 UTC, to the versioned Scaleway bucket
 `bagger-red`, keeping 7 daily, 4 weekly and 6 monthly snapshots. Databases are
 dumped first rather than copied live: Miniflux's Postgres, AudioMuse's
 Postgres, and the SQLite files of Navidrome,
-ntfy, Forgejo, MollySocket, Jellyfin, Sonarr, Radarr, Prowlarr, Seerr and the three Matrix bridges. continuwuity is stopped for the few seconds it takes to copy its database. Also backed up: Forgejo's whole state directory (repos,
+ntfy, Forgejo, MollySocket, Jellyfin, Sonarr, Radarr, Prowlarr and Seerr. Also backed up: Forgejo's whole state directory (repos,
 `app.ini`), Jellyfin's users, watch history and
 settings, the request apps' settings (so their web UI setup is never redone),
 the deployed copy of this repo, and the two
@@ -301,7 +286,7 @@ only for fox-green, in return. Who checks what is in
 | Time | Job |
 | --- | --- |
 | 01:00 | Miniflux Postgres dump |
-| 01:30–01:50 | restic backup (Matrix pauses for a few seconds at the start) |
+| 01:30–01:50 | restic backup |
 | 02:00 | Drop folder sorted into music, audiobooks and video |
 | 03:30 | Audiobookshelf Audiobooks scan (set in its web UI) |
 | 05:30 | Similar-songs check |

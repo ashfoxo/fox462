@@ -13,7 +13,7 @@ let
 
   # Sandboxes native Nix packages using Bubblewrap
   # rawPipeWire: the pipewire-0 socket, for apps that talk to PipeWire directly
-  # (Vesktop's screen-share audio). Everything else plays and records through
+  # (e.g. screen-share audio). Everything else plays and records through
   # the pulse socket, and screen sharing gets its stream from the portal.
   # network = false: no network at all, for apps that only show local files.
   # machineId: /etc/machine-id, a permanent unique ID for this laptop. Only
@@ -151,10 +151,8 @@ in
   prismlauncher    = makeGuiSandbox { package = pkgs.prismlauncher;    name = "prismlauncher"; state = "disk"; };  # worlds; synced by syncthing.nix
 
   # --- Communication ---
-  # Telegram, Discord (Vesktop) and Zoom for calls run in the calls VM (modules/vms.nix).
-
-  # Element runs in the personal VM (modules/vms.nix), not here: a host
-  # sandbox with secrets = true could ask the keyring for every secret.
+  # Zoom and Teams run in the calls VM (modules/vms.nix); Telegram, Discord
+  # and Instagram are terminal apps on the host (apps.nix).
 
   # --- Downloads ---
   # qBittorrent runs in the torrent VM (modules/vms.nix) and downloads into

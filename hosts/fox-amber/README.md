@@ -57,9 +57,9 @@ window off as another's.
 | VM | What runs there | Network |
 | --- | --- | --- |
 | `untrusted` | A disposable Mullvad Browser; every link opened on the host lands here | via `sys-vpn` |
-| `personal` | Logged-in browsing and Matrix (LibreWolf, Element), on a small disk image | via `sys-vpn` |
+| `personal` | Logged-in browsing (LibreWolf), on a small disk image | via `sys-vpn` |
 | `torrent` | qBittorrent | via `sys-vpn` |
-| `calls` | Telegram, Vesktop and Zoom, with the webcam and audio passed in | direct, outside Mullvad |
+| `calls` | Zoom and Teams, with the webcam and audio passed in | direct, outside Mullvad |
 | `portal` | A private window for Wi-Fi captive portals | direct |
 | `sys-net` | Owns the Wi-Fi card (PCI passthrough) | the uplink |
 | `sys-vpn` | Owns a Mullvad WireGuard tunnel; its only way out | Mullvad |
@@ -96,7 +96,7 @@ Wi-Fi MAC addresses are randomised per network.
 
 ## Backups
 
-Nightly [restic](https://restic.net) to the Scaleway bucket `bagger-amber`,
+Nightly [restic](https://restic.net) to the versioned S3 bucket `bagger-amber`,
 encrypted client-side, keeping 7 daily, 4 weekly, 6 monthly and 1 yearly
 snapshots (`modules/services/restic.nix`). The bar shows when the last one
 succeeded. The bucket key can't delete old versions; check that with

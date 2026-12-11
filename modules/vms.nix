@@ -65,14 +65,12 @@ let
           export NIX_LD_LIBRARY_PATH=/run/opengl-driver/lib:${zoomDir}:${zoomDir}/Qt/lib:${pkgs.zoom-us.fhsenv}/usr/lib64
           exec ${zoomDir}/ZoomLauncher ''${APP_LINK:+"$APP_LINK"}
         '' ];
-        telegram = [ (lib.getExe pkgs.telegram-desktop) ];
-        vesktop = [ (lib.getExe pkgs.vesktop) "--ozone-platform=wayland" ];
+        teams = [ (lib.getExe pkgs.teams-for-linux) "--ozone-platform=wayland" ];
       };
       launchers = [
         # Zoom meeting links (from Firefox's "Launch meeting") open here.
         { app = "zoom"; label = "Zoom"; icon = "Zoom"; links = [ "zoommtg" "zoomus" ]; }
-        { app = "telegram"; label = "Telegram"; icon = "org.telegram.desktop"; }
-        { app = "vesktop"; label = "Vesktop"; icon = "vesktop"; }
+        { app = "teams"; label = "Teams"; icon = "teams-for-linux"; }
       ];
     };
     torrent = {
@@ -89,7 +87,7 @@ let
       '' ];
       launchers = [ { app = "qbittorrent"; label = "qBittorrent"; icon = "qbittorrent"; } ];
     };
-    # Logged-in browsing and Matrix, behind sys-vpn. Its home is kept.
+    # Logged-in browsing, behind sys-vpn. Its home is kept.
     personal = {
       cid = 8;
       trustClipboard = true;  # your own logins: shares the host clipboard, no Super+Shift+V
@@ -98,13 +96,9 @@ let
       audio = true;
       apps = {
         librewolf = [ (lib.getExe librewolfLogins) ];
-        # No keyring in the VM: Element keeps its database key in its profile,
-        # on the VM's disk image (inside the host's encrypted disk).
-        element = [ (lib.getExe pkgs.element-desktop) "--password-store=basic" "--ozone-platform=wayland" ];
       };
       launchers = [
         { app = "librewolf"; label = "LibreWolf"; icon = "librewolf"; }
-        { app = "element"; label = "Element"; icon = "element"; }
       ];
     };
     # Hotel/airport Wi-Fi login pages: straight out through sys-net (no
@@ -199,7 +193,7 @@ let
   # The Wi-Fi card (IOMMU group 6, alone in it), and its vendor:device id.
   wifiPci = "0000:00:14.3";
   wifiId = "8086:02f0";
-  # Fixed, so Element and LibreWolf in personal can read their own saved data.
+  # Fixed, so LibreWolf in personal can read its own saved data.
   personalMachineId = "90c6c67b7f439599f8df4a80b432c580";
 
   vmClip = pkgs.writeShellApplication {
@@ -732,17 +726,15 @@ in
         microvm = {
           mem = 4096; # MiB
           vcpu = lib.mkForce 4;
-          # Its home survives restarts: logins, Element's keys and history.
+          # Its home survives restarts: logins and history.
           volumes = [ { image = "home.img"; mountPoint = "/home/user"; size = 8192; } ];
           # Drop folder with the host: ~/personal-share there, ~/share in here.
           shares = [ { proto = "virtiofs"; tag = "share"; source = "/home/arlo/personal-share"; mountPoint = "/home/user/share"; } ];
         };
         systemd.tmpfiles.rules = [ "d /home/user 0700 user users -" ];
-        hardware.graphics.enable = true;  # software OpenGL; Element (Electron) needs it
+        hardware.graphics.enable = true;  # software OpenGL; LibreWolf needs it
         environment.etc."machine-id".text = "${personalMachineId}\n";
-        # Links clicked in Element open in LibreWolf, in here.
-        environment.systemPackages = [ librewolfLogins pkgs.xdg-utils ];
-        xdg.mime.defaultApplications = lib.genAttrs [ "x-scheme-handler/http" "x-scheme-handler/https" "text/html" ] (_: "librewolf.desktop");
+        environment.systemPackages = [ librewolfLogins ];
         networking.interfaces.vpn-personal.ipv4.addresses = [ { address = linkAddr "vpn-personal" "b"; prefixLength = 30; } ];
         networking.defaultGateway = { address = linkAddr "vpn-personal" "a"; interface = "vpn-personal"; };
         networking.nameservers = [ "10.64.0.1" ];
@@ -774,7 +766,7 @@ in
       };
     };
 
-    # calls: Zoom, Telegram and Vesktop with the webcam and audio. Straight out
+    # calls: Zoom and Teams with the webcam and audio. Straight out
     # through sys-net, no Mullvad (Zoom was always outside it). The webcam and
     # microphone are usable by these apps whenever calls is running.
     calls = {
@@ -809,8 +801,8 @@ in
           '';
           serviceConfig = { User = "user"; Restart = "always"; RestartSec = 5; };
         };
-        # No GPU in here: Mesa gives software OpenGL, which Zoom, Telegram and
-        # Vesktop all need to draw at all.
+        # No GPU in here: Mesa gives software OpenGL, which Zoom and Teams
+        # both need to draw at all.
         hardware.graphics.enable = true;
         programs.nix-ld.enable = true;  # runs the unpacked Zoom binaries
         # Zoom encrypts its saved data with a key tied to the machine ID; a new

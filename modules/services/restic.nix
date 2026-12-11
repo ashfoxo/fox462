@@ -6,7 +6,7 @@
 # Needs these keys in secrets.yaml (edited via sops), where <prefix> is the
 # host's fox.backup.s3SecretPrefix (e.g. "fox-amber-"):
 #   restic-password                - repository encryption password, shared by
-#                                    by the personal hosts (also in Bitwarden)
+#                                    by the personal hosts (also stored outside the repo)
 #   <prefix>s3-access-key-id       - that host's Scaleway API access key
 #   <prefix>s3-secret-access-key   - that host's Scaleway API secret key
 # Per-host settings are in modules/options.nix.
@@ -82,7 +82,7 @@ lib.mkIf cfg.enable {
       "**/.filen.trash.local"                  # Filen's local trash, changes while backing up
       "**/.Trash-*"                            # desktop trash folders (Filen's got nested into itself)
       # Keys that open everything else. Kept out so the backup can't hand
-      # them over too: the sops key is in Bitwarden, and Secure Boot keys
+      # them over too: the sops key lives outside the repo, and Secure Boot keys
       # are made new and re-enrolled on a reinstall.
       "/persist/var/lib/sops-nix"
       "/persist/var/lib/sbctl"

@@ -4,7 +4,7 @@
 # fox-red keeps its own keys and rules in hosts/fox-red/.sops.yaml.
 keys:
   # The shared secrets key (ssh-ed25519, comment fox-personal-secrets, in
-  # Bitwarden), on every personal machine at
+  # the password manager), on every personal machine at
   # /persist/var/lib/sops-nix/secrets_ed25519. Root-only; never copy it into ~.
   - &shared age16klnn554dqc3wfz5frma6trwd5p72m8l9f6xsxjev6rq76u50dssddu635
 

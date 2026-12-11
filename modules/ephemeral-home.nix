@@ -32,6 +32,11 @@ let
     ".mozilla"                               # the clean Firefox
     ".config/Bitwarden"
     ".config/Standard Notes"
+    # --- Chat (apps.nix): a TUI client's state is its login ---
+    ".config/tg"                               # Telegram session
+    ".config/discordo"                         # Discord: its config holds the login token
+    ".config/instagram-cli"                    # Instagram config
+    ".local/share/instagram-cli"               # Instagram sessions and media
     ".config/Typora"
     ".config/VSCodium" ".vscode-oss"
     # Claude Code: chats, memory, settings and login. CLAUDE_CONFIG_DIR

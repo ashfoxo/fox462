@@ -53,7 +53,7 @@
   # arlo on every server. Its password is in /etc/shadow, set with passwd,
   # and NOT in any backup: a bare-metal restore can't sudo until you reset it
   # from the provider's console. Keys: the YubiKeys below work on every
-  # server; each host adds its own Bitwarden key in hosts/<name>/default.nix.
+  # server; each host adds its own SSH key in hosts/<name>/default.nix.
   fox.server.ssh.allowUsers = [ "arlo" ];
   users.users.arlo = {
     isNormalUser = true;

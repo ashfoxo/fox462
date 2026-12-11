@@ -1,4 +1,4 @@
-# fox-green: the RackNerd VPS in New York (2 vCPU, 2 GB RAM, 35 GB disk).
+# fox-green: the US VPS (2 vCPU, 2 GB RAM, 35 GB disk).
 #
 # Two jobs, both independent of fox-red:
 #   - watch fox-red (Gatus, alerting through ntfy.sh, since fox-red's own
@@ -36,7 +36,7 @@
 
     # The Address line of a config from Mullvad's WireGuard generator for
     # this server's key (both parts, IPv4 and IPv6). The server itself is
-    # picked at random among Mullvad's New York ones, and changes every 4
+    # picked at random among Mullvad's local ones, and changes every 4
     # hours or when it stops answering.
     exitNodes.mullvad.addresses = [
       "10.65.204.58/32"     # IPv4, e.g. 10.68.12.34/32
@@ -51,7 +51,7 @@
 
   networking.hostName = "fox-green";
 
-  # This server's own Bitwarden key, "fox-green - main" (the rest: server/base.nix).
+  # This server's own SSH key pair (the rest: server/base.nix).
   users.users.arlo.openssh.authorizedKeys.keys = [
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILoCFM8qGVe/CMD2eMsuEQZ8Vghlne9mTGClkDWJaFRo"
   ];

@@ -1,4 +1,4 @@
-# fox-green's network, as RackNerd set it up: a static IPv4 address, no DHCP,
+# fox-green's network, as the provider set it up: a static IPv4 address, no DHCP,
 # no IPv6 beyond link-local.
 { ... }:
 {
