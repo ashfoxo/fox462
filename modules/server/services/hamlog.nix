@@ -4,8 +4,11 @@
 # it over NetBird to build the local page.
 { pkgs, ... }:
 {
-  # This server joins the tailnet only to reach the radio
-  # (x6100.tail894d32.ts.net). Login once on the console: sudo tailscale up.
+  # This server joins the tailnet only to reach the radio. accept-dns stays
+  # off (DNS belongs to NetBird here), so MagicDNS names do not resolve:
+  # the script uses the radio's Tailscale address, which is stable.
+  # Login once on the console: sudo tailscale up
+  # --accept-dns=false --netfilter-mode=off
   services.tailscale = {
     enable = true;
     openFirewall = true; # UDP 41641: direct path instead of DERP relay
@@ -36,11 +39,11 @@
       # vanish here too, and the whole set is a few hundred KB.
       new=/var/lib/hamlog/mnt.new
       ${pkgs.coreutils}/bin/rm -rf "$new"
-      $SSH root@x6100.tail894d32.ts.net 'find /mnt -type f -name "*.adi"' > "$new.list"
+      $SSH root@100.72.223.61 'find /mnt -type f -name "*.adi"' > "$new.list"
       while IFS= read -r f; do
         [ -n "$f" ] || continue
         ${pkgs.coreutils}/bin/mkdir -p "$new/$(dirname "$f")"
-        $SSH root@x6100.tail894d32.ts.net "cat '$f'" > "$new/$f.tmp"
+        $SSH root@100.72.223.61 "cat '$f'" > "$new/$f.tmp"
         ${pkgs.coreutils}/bin/mv "$new/$f.tmp" "$new/$f"
       done < "$new.list"
       ${pkgs.coreutils}/bin/rm -f "$new.list"
