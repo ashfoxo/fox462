@@ -23,7 +23,6 @@ services other devices have to reach from anywhere are public.
 | AudioMuse-AI | muse.emberfox.net | NetBird | Podman (web, worker, Postgres) |
 | Audiobookshelf (podcasts, audiobooks) | spoken.emberfox.net | NetBird | NixOS module |
 | Jellyfin (movies, TV, YouTube) | jellyfin.emberfox.net | NetBird | NixOS module |
-| ytdl-sub (YouTube channels as shows) | — (outbound only) | — | NixOS module |
 | Seerr (ask for a movie or show) | request.emberfox.net | NetBird | NixOS module |
 | Sonarr (TV) / Radarr (movies) | tv.emberfox.net / movies.emberfox.net | NetBird | NixOS module |
 | Prowlarr (torrent trackers) | indexers.emberfox.net | NetBird | NixOS module |
@@ -76,9 +75,7 @@ The music, audiobooks and video all live on the Storage Box, mounted at
   transcoding: everything is H.265, which the phone and laptop play
   directly, and transcoding would swamp the CPU. Movies and TV arrive
   through the drop folder, DVD rips included (`copper pull` on the laptop
-  puts fox-copper's encodes there), or through a request (see Requests). ytdl-sub downloads the last year of a
-  few YouTube channels into `YouTube`, one show per channel
-  (`services/youtube.nix`; a new channel is one line).
+  puts fox-copper's encodes there), or through a request (see Requests).
 - **Music.** Tagged and named in MusicBrainz Picard on the laptop, then
   dropped: drop-sort puts it straight into the library and Navidrome finds it
   within the hour (its own scan). AudioMuse analyses the
@@ -284,8 +281,7 @@ Everything alerts through ntfy:
   firewall rules missing. Each run also sends a `health` heartbeat
   to fox-green's Gatus, and each successful backup a `backup` heartbeat.
 - **Failures** of the backup, the monthly repository check, the blog build,
-  the drop sort, the YouTube download, the music stack update and the
-  similar-songs check.
+  the drop sort, the music stack update and the similar-songs check.
 - **Media:** Sonarr and Radarr post to the ntfy `media` topic (grabbed,
   imported, failed). A quiet alert means `qbt-mullvad-watch` switched to
   another Mullvad server because the current one stopped answering.
