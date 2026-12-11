@@ -39,6 +39,9 @@
       # vanish here too, and the whole set is a few hundred KB.
       new=/var/lib/hamlog/mnt.new
       ${pkgs.coreutils}/bin/rm -rf "$new"
+      # The loop below only creates $new if there are files: an empty radio
+      # (no QSOs yet, or the radio wiped) must still be a success.
+      ${pkgs.coreutils}/bin/mkdir -p "$new"
       $SSH root@100.72.223.61 'find /mnt -type f -name "*.adi"' > "$new.list"
       while IFS= read -r f; do
         [ -n "$f" ] || continue
