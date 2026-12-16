@@ -3,7 +3,7 @@
 { config, lib, pkgs, ... }:
 let
   folders = config.services.syncthing.settings.folders;
-  # On the Storage Box (music.nix), so a dropped movie can't fill the VPS disk.
+  # On the Storage Box (jellyfin.nix), so a dropped movie can't fill the VPS disk.
   drop = "/mnt/music/drop";
   self = config.networking.hostName;
   all = import ../../../lib/syncthing.nix;
@@ -136,7 +136,7 @@ in
   # Syncthing's sync port, open to NetBird peers only.
   networking.firewall.interfaces.wt0.allowedTCPPorts = [ 22000 ];
 
-  # The drop folder is on the navidrome-owned CIFS mount.
+  # The drop folder is on the navidrome-group CIFS mount (jellyfin.nix).
   users.users.syncthing.extraGroups = [ "navidrome" ];
   systemd.services.syncthing.unitConfig.RequiresMountsFor = "/mnt/music";
 
@@ -144,7 +144,7 @@ in
   # each drop subfolder to where its app reads it. A server-side rename, same
   # share. Half-arrived albums wait for the next night.
   systemd.services.drop-sort = {
-    description = "Move what arrived in the drop folder to the music, audiobook and video folders";
+    description = "Move what arrived in the drop folder to the audiobook and video folders";
     after = [ "syncthing.service" "remote-fs.target" ];
     unitConfig = {
       AssertPathIsMountPoint = "/mnt/music";
@@ -173,7 +173,6 @@ in
         mkdir -p "$2"
         rclone move "${drop}/$1" "$2" --delete-empty-src-dirs --exclude '.syncthing.*'
       }
-      move Music /mnt/music/library   # already tagged in Picard on the laptop
       move Audiobooks /mnt/music/spoken/Audiobooks
       move Movies /mnt/music/video/Movies
       move TV /mnt/music/video/TV

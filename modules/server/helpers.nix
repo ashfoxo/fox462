@@ -41,8 +41,8 @@ let
     }
   '';
 
-  # Caddy access logs, watched by nothing. ntfy and Navidrome both 401
-  # legitimate clients holding stale tokens, so no jail could use them.
+  # Caddy access logs, watched by nothing. ntfy 401s legitimate clients
+  # holding stale tokens, so no jail could use them.
   mkLog = prefix: keep: host: ''
     log {
       output file /var/log/caddy/${prefix}-${host}.log {

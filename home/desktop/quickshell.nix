@@ -216,9 +216,8 @@ let
   # What you're playing on other devices, one JSON object per line:
   #   {"src":"music"|"spoken"|"video","title","artist","player","position","duration","cover"}
   # Only what's actually playing: paused sessions are left out.
-  # position is -1 when unknown (Navidrome doesn't report it). cover is a
-  # local file, or "" if there's none. Each server is asked separately; one
-  # that's unreachable (NetBird down) just adds nothing.
+  # cover is a local file, or "" if there's none. Each server is asked
+  # separately; one that's unreachable (NetBird down) just adds nothing.
   # Credentials go to curl on stdin (-K -), so they never show in ps, and
   # covers are downloaded here so they never reach the bar either.
   nowPlayingScript = lib.getExe (pkgs.writeShellApplication {
@@ -239,33 +238,6 @@ let
         [ -s "$f" ] || { "$@" > "$f.tmp" && mv "$f.tmp" "$f"; } || rm -f "$f.tmp"
         if [ -s "$f" ]; then printf '%s' "$f"; fi
       }
-
-      # ---- Navidrome ----
-      # ND_USER and ND_PASSWORD.
-      # shellcheck disable=SC1091
-      . ${osConfig.sops.secrets.navidrome-user.path}
-      salt=$(head -c 8 /dev/urandom | od -An -tx1 | tr -d ' \n')
-      token=$(printf '%s%s' "$ND_PASSWORD" "$salt" | md5sum | cut -d' ' -f1)
-      auth="u=$(jq -rn --arg u "$ND_USER" '$u | @uri')&t=$token&s=$salt&v=1.16.1&c=quickshell"
-      nd() {
-        printf 'url = "https://music.emberfox.net/rest/%s?%s&%s"\n' "$1" "$auth" "$2" \
-          | curl -sf --max-time 8 -K -
-      }
-
-      nd getNowPlaying f=json \
-        | jq -c --arg u "$ND_USER" '."subsonic-response".nowPlaying.entry // [] | .[]
-            | select(.username == $u)
-            | {src: "music", title, artist: (.artist // ""), player: (.playerName // ""),
-               position: -1, duration: (.duration // 0), art: (.coverArt // "")}' \
-        | while IFS= read -r e; do
-            art=$(jq -r .art <<<"$e")
-            c=""
-            if [ -n "$art" ]; then
-              c=$(cover "nd-$art" nd getCoverArt "id=$(jq -rn --arg a "$art" '$a | @uri')&size=160") || c=""
-            fi
-            jq -c --arg c "$c" '.cover = $c | del(.art)' <<<"$e"
-          done \
-        || true
 
       # ---- Audiobookshelf ----
       abs_token=$(cat ${osConfig.sops.secrets.abs-token.path})

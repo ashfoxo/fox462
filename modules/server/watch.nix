@@ -39,8 +39,6 @@ in
       # NetBird-only. These accept anything short of a server error, because
       # some answer a client without a login with a redirect or a 401.
       { name = "rss"; url = "https://rss.emberfox.net/healthcheck"; conditions = [ "[STATUS] == 200" certOk ]; }
-      { name = "music"; url = "https://music.emberfox.net/ping"; conditions = [ "[STATUS] < 500" ]; }
-      { name = "audiomuse"; url = "https://muse.emberfox.net"; conditions = [ "[STATUS] < 500" ]; }
       { name = "spoken"; url = "https://spoken.emberfox.net/healthcheck"; conditions = [ "[STATUS] == 200" ]; }
       { name = "jellyfin"; url = "https://jellyfin.emberfox.net/health"; conditions = [ "[STATUS] == 200" ]; }
       { name = "status"; url = "https://foxred.emberfox.net/health"; conditions = [ "[STATUS] == 200" ]; }

@@ -4,8 +4,8 @@
   # Podman, run as root by systemd, with no daemon. Docker is gone: a root
   # daemon listening for commands was one more thing that could be abused.
   #
-  # What runs in a container: Navidrome and AudioMuse (its web app, worker
-  # and database), from upstream images, so they move in lockstep.
+  # Nothing runs in a container right now; this stays for the next service
+  # that only ships as an image.
   #
   # Images are fully qualified (docker.io/...): Podman refuses to guess a
   # registry for a short name when nobody is there to answer its prompt.

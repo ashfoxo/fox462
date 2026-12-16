@@ -119,7 +119,7 @@ bind("XF86AudioMicMute",      exec("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
 bind("XF86MonBrightnessUp",   exec("brightnessctl set 5%+ && qs-island brightness"), "Media: Brightness up",    hw)
 bind("XF86MonBrightnessDown", exec("brightnessctl set 5%- && qs-island brightness"), "Media: Brightness down",  hw)
 
--- playerctl talks to whatever is playing (Feishin, browsers, mpv).
+-- playerctl talks to whatever is playing (kew, browsers, mpv).
 bind("XF86AudioPlay",  exec("playerctl play-pause"), "Media: Play or pause", { locked = true })
 bind("XF86AudioPause", exec("playerctl play-pause"), "Media: Play or pause", { locked = true })
 bind("XF86AudioNext",  exec("playerctl next"),       "Media: Next track",    { locked = true })

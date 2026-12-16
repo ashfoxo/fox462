@@ -28,8 +28,6 @@ DESCRIPTIONS = {
     "jellyfin": "Jellyfin (movies, TV, YouTube)",
     "movies": "Radarr",
     "tv": "Sonarr",
-    "muse": "AudioMuse-AI",
-    "music": "Navidrome",
     "request": "Seerr (requests)",
     "rss": "Miniflux",
     "spoken": "Audiobookshelf (podcasts, audiobooks)",

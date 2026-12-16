@@ -37,10 +37,8 @@
   # Unlocks the T7's moose-amber partition without a prompt (udiskie,
   # home/desktop/helpers.nix).
   sops.secrets.moose-amber-key.owner = "arlo";
-  # The bar's now playing (home/desktop/quickshell.nix): your own non-admin
-  # Navidrome login (ND_USER= / ND_PASSWORD=), an Audiobookshelf API token,
-  # and your own non-admin Jellyfin login (JF_USER= / JF_PASSWORD=).
-  sops.secrets.navidrome-user.owner = "arlo";
+  # The bar's now playing (home/desktop/quickshell.nix): an Audiobookshelf
+  # API token and your own non-admin Jellyfin login (JF_USER= / JF_PASSWORD=).
   sops.secrets.abs-token.owner = "arlo";
   sops.secrets.jellyfin-user.owner = "arlo";
 

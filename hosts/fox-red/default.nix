@@ -16,7 +16,6 @@
     ../../modules/server/services/jellyfin.nix
     ../../modules/server/services/miniflux.nix
     ../../modules/server/services/mollysocket.nix
-    ../../modules/server/services/music.nix
     ../../modules/server/services/ntfy.nix
     ../../modules/server/services/spoken.nix
     ../../modules/server/services/syncthing.nix

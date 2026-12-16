@@ -75,6 +75,7 @@ lib.mkIf cfg.enable {
       "**/result"                              # nix build output symlinks
       "/persist/nix"                           # Nix store (rebuilt from the flake)
       "/persist/home/arlo/media"               # media library
+      "/persist/home/arlo/sync/music"          # the music library: fox-red keeps an encrypted copy
       "/persist/home/arlo/working"             # video and photo projects, backed up elsewhere
       "/persist/home/arlo/torrents"            # torrent downloads (qBittorrent)
       "/persist/home/arlo/.local/share/Trash"  # deleted files

@@ -5,6 +5,7 @@
 #     same on every personal machine. Logins, Java and caches stay per machine.
 #   - ~/sync: anything to have on every device, the phone included (it syncs
 #     with every machine directly, and fox-red keeps an always-on copy).
+  #     The music library lives here, under music/.
 #     Sandboxed apps can't see it; copy files in and out of their own shared
 #     folders.
 #
@@ -90,7 +91,7 @@ in
         };
       };
 
-      # Drop media into ~/drop/{Music,Audiobooks,Movies,TV}: it goes to fox-red,
+      # Drop media into ~/drop/{Audiobooks,Movies,TV}: it goes to fox-red,
       # which files it nightly (server/services/syncthing.nix). Send-only, and
       # drop-clean below empties it, so nothing has to stay here.
       folders.drop = {

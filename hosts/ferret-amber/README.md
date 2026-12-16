@@ -68,7 +68,7 @@ restored onto a replacement phone if the phone goes.
 | Syncthing-Fork | fox-red, and the laptop when it's on | the `sync` folder in internal storage; fox-red only ever gets it encrypted |
 | Molly (Signal) | Signal, with push through MollySocket and ntfy on fox-red | no Google push |
 | ntfy | `ntfy.emberfox.net` | server alerts and Molly's push |
-| Standard Notes | Standard Notes' own cloud | paid plan, end-to-end encrypted; kept off fox-den on purpose |
+| Obsidian | the vault (~/sync/fox) | synced by Syncthing with the laptop and fox-red; app set up by hand |
 | Music, podcasts and video players | `music.`, `spoken.`, `jellyfin.` | NetBird only |
 | Gadgetbridge | nothing online | exports to `sync`, charted on the laptop by `health` |
 

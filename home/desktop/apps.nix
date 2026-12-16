@@ -15,8 +15,8 @@
 #   webapps.nix        Chromium web apps (Tuta, Gmail, ...)
 #   dev.nix, filen.nix, voicenotes.nix
 
-# TODO: the unsandboxed apps below (standardnotes, typora, libreoffice,
-# darktable, kdenlive, feishin) could move into nixpak sandboxes, with
+# TODO: the unsandboxed apps below (obsidian, typora, libreoffice,
+# darktable, kdenlive, kew) could move into nixpak sandboxes, with
 # their state in RAM where that is workable. Decide per app: documents and
 # photo libraries need a folder that survives. vscodium, bitwarden (SSH agent),
 # steam and fluent-reader (AppImage) can't be sandboxed this way.
@@ -79,7 +79,7 @@ in
     instagram-cli
 
     # --- Media ---------------------------------------------------------------
-    pkgs.feishin               # Navidrome music
+    pkgs.kew                   # music: the library is ~/sync/music, no setup needed
     pkgs.jellyfin-desktop      # Jellyfin movies and TV (mpv inside, so it direct-plays)
     pkgs.fluent-reader         # RSS (AppImage; can't be sandboxed, see sandboxes.nix)
     pkgs.vlc                   # backup player; mpv is the default (defaults.nix)
@@ -93,15 +93,10 @@ in
     pkgs.handbrake
 
     # --- Writing and notes -------------------------------------------------
-    # Synced to Standard Notes' own cloud, not self-hosted.
-    # shortcut: pinned to Electron 43 (what 26.05 ran it on). On 26.11's
-    # default Electron 45 the window goes blank after unlocking ("Buffer is
-    # not defined" in DesktopDevice.ts). Drop the override once a newer
-    # Standard Notes works on the default Electron, or once electron_43 is
-    # marked insecure (the build will refuse then).
-    (pkgs.standardnotes.override { electron = pkgs.electron_43; })
+    # Obsidian: the vault is ~/sync/fox, synced to every device by Syncthing.
     pkgs.typora
     pkgs.libreoffice           # GTK build, matches the GTK file picker
+    pkgs.obsidian
 
     # --- Creative ------------------------------------------------------------
     pkgs.blender

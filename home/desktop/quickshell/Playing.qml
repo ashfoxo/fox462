@@ -1,9 +1,9 @@
 pragma Singleton
 
-// What's playing. Here: every MPRIS player (Feishin, Jellyfin, browsers,
-// mpv), which the dropdown can control. Elsewhere: your Navidrome,
-// Audiobookshelf and Jellyfin playback on other devices, from the
-// qs-nowplaying script every 15s, shown but not controllable.
+// What's playing. Here: every MPRIS player (kew, Jellyfin, browsers,
+// mpv), which the dropdown can control. Elsewhere: your Audiobookshelf
+// and Jellyfin playback on other devices, from the qs-nowplaying script
+// every 15s, shown but not controllable.
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -18,7 +18,7 @@ Singleton {
         .sort((a, b) => b.isPlaying - a.isPlaying)
     // [{ src: "music" | "spoken" | "video", title, artist, player, position, duration, cover }]
     property var polled: []
-    // Feishin and Jellyfin here report to their servers too, so drop what's playing here.
+    // The Jellyfin app here reports to its server too, so drop what's playing here.
     readonly property var remote: polled.filter(r => !local.some(p => p.trackTitle === r.title))
 
     readonly property var playingHere: local.find(p => p.isPlaying) ?? null
@@ -35,8 +35,8 @@ Singleton {
         : local.length > 0 ? srcOf(local[0])
         : "music")
 
-    // What a player here is playing. Its server knows (Jellyfin, Navidrome
-    // and Audiobookshelf list it too, under the same title); failing that,
+    // What a player here is playing. Its server knows (Jellyfin and
+    // Audiobookshelf list it too, under the same title); failing that,
     // the Jellyfin app means video and anything else counts as music.
     function srcOf(p) {
         const match = polled.find(r => r.title === p.trackTitle);

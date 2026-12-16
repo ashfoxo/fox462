@@ -133,7 +133,7 @@ in
     # Categories and torrents are kept (their own files in the profile).
     services.qbittorrent = {
       enable = true;
-      group = "navidrome";   # the share is navidrome-group-writable (music.nix)
+      group = "navidrome";   # the share is navidrome-group-writable (jellyfin.nix)
       serverConfig = {
         LegalNotice.Accepted = true;
         BitTorrent.Session = {

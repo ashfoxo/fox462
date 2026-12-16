@@ -11,18 +11,18 @@
 # web UI, Library -> Edit -> Schedule, to daily at 03:30 UTC (after drop-sort).
 { ... }:
 {
-  # 8000 is AudioMuse's; 13378 is Audiobookshelf's usual port.
+  # 13378 is Audiobookshelf's usual port.
   services.audiobookshelf = {
     enable = true;
     port = 13378;
   };
 
-  # Same share as the music, which mounts as navidrome:navidrome. Group
-  # write on the mount (music.nix) lets Audiobookshelf save episodes there.
+  # Same share as the video, which mounts as navidrome:navidrome. Group
+  # write on the mount (jellyfin.nix) lets Audiobookshelf save episodes there.
   users.users.audiobookshelf.extraGroups = [ "navidrome" ];
-  # Same guard as Navidrome (music.nix): with the mount missing, podcast
+  # Same guard as Jellyfin (jellyfin.nix): with the mount missing, podcast
   # episodes would land on the 40 GB root disk and hide under the share once
-  # it mounts. navidrome-mount-retry starts it once the mount arrives late.
+  # it mounts. media-mount-retry starts it once the mount arrives late.
   systemd.services.audiobookshelf = {
     after = [ "remote-fs.target" ];
     unitConfig = {

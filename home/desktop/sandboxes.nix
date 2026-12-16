@@ -102,7 +102,7 @@ let
             ]
 
             # Per-app /tmp, in RAM. bwrap gives the sandbox none by default, and
-            # apps that assume it exists can crash at startup (Feishin hangs on
+            # apps that assume it exists can crash at startup (apps can hang on
             # an error dialog). Host /run/sandbox-ram/<n>-tmp -> sandbox /tmp
             [
               (sloth.mkdir (sloth.concat [ "/run/sandbox-ram/" name "-tmp" ]))
@@ -126,7 +126,7 @@ let
     }).config.env;
 
   # Chromium for a single web app. NIXOS_OZONE_WL makes the nixpkgs wrapper
-  # pick native Wayland (the sandbox has no X11, same reason as Feishin).
+  # pick native Wayland (the sandbox has no X11).
   #
   # drm = true adds Google's Widevine module (unfree), which streaming sites
   # need to play video. It's added by the wrapper, so Chromium isn't rebuilt.
@@ -158,8 +158,8 @@ in
   # qBittorrent runs in the torrent VM (modules/vms.nix) and downloads into
   # ~/torrents, which restic.nix leaves out of backups.
 
-  # Firefox and Feishin used to be here. Firefox is now the unsandboxed
-  # "clean" browser (modules/desktop/programs.nix); Feishin runs unsandboxed (apps.nix).
+  # Firefox used to be here; it is now the unsandboxed "clean" browser
+  # (modules/desktop/programs.nix).
 
   # --- Web apps (webapps.nix) ---
   # One ungoogled-chromium sandbox per site. Each sandbox has its own home

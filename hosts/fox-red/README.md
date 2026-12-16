@@ -1,8 +1,8 @@
 # fox-red
 
 The NixOS configuration for **fox-red**, a rented VPS (4 vCPU, 8 GB RAM,
-40 GB disk, plus a 1 TB network-storage mount for music, podcasts, audiobooks
-and video).
+40 GB disk, plus a 1 TB network-storage mount for podcasts, audiobooks and
+video).
 The whole server is built from this repo: one flake, shared server modules,
 encrypted secrets, and a deploy script. fox-red was rebuilt in place in
 autumn 2026.
@@ -19,8 +19,6 @@ services other devices have to reach from anywhere are public.
 | ntfy | ntfy.emberfox.net | anywhere | NixOS module |
 | MollySocket | — (outbound only) | — | NixOS module |
 | Miniflux | rss.emberfox.net | NetBird | NixOS module |
-| Navidrome | music.emberfox.net | NetBird | Podman |
-| AudioMuse-AI | muse.emberfox.net | NetBird | Podman (web, worker, Postgres) |
 | Audiobookshelf (podcasts, audiobooks) | spoken.emberfox.net | NetBird | NixOS module |
 | Jellyfin (movies, TV, YouTube) | jellyfin.emberfox.net | NetBird | NixOS module |
 | Seerr (ask for a movie or show) | request.emberfox.net | NetBird | NixOS module |
@@ -44,13 +42,15 @@ NetBird interface only, it also opens TCP 22000 for Syncthing.
                     └──────────────► Caddy ◄─────────────────┘
                                        │   private names only answer
                                        │   100.64.0.0/10 and localhost
-          ┌────────────┬───────────────┼──────────────┬──────────────┬──────────────┐
-   /var/lib/blog   Forgejo + runner   ntfy      Miniflux, Gatus  Navidrome ↔ AudioMuse  Jellyfin,
-     /current         (blog builds)                              (Podman "music" net)   Audiobookshelf
+          ┌────────────┬───────────────┼──────────────┬──────────────┐
+   /var/lib/blog   Forgejo + runner   ntfy      Miniflux, Gatus  Jellyfin,
+     /current         (blog builds)                                       Audiobookshelf
 ```
 
-The music, audiobooks and video all live on the storage mount, mounted at
+Audiobooks and video live on the storage mount, mounted at
 `/mnt/music` over encrypted SMB; only the apps' own state is on the VPS.
+The music library is just synced: `~/sync/music` on the laptop and phone,
+with fox-red's encrypted always-on copy of `~/sync` and no music server.
 
 - **Private names.** DNS for `*.emberfox.net` points at fox-red's NetBird
   address. Caddy also checks the source address, so a request to a private
@@ -62,21 +62,23 @@ The music, audiobooks and video all live on the storage mount, mounted at
   `/var/lib/blog/releases/<commit>` and switch the `current` symlink to it in
   one step. A failed build leaves the live site alone and sends an ntfy
   alert. Old Ghost links (`/rss/`, `/content/images/…`) redirect.
-- **Drop folder.** New media goes into `~/drop/{Music,Audiobooks,Movies,TV}`
-  on the laptop. Syncthing brings it to the storage mount, and `drop-sort`
-  (02:00) files it once it has fully arrived (`services/syncthing.nix`):
-  music into the library, audiobooks into `spoken`, video into
-  `/mnt/music/video`. The drop folder itself sits on the storage mount, so a
+- **Drop folder.** New video and audiobooks go into
+  `~/drop/{Audiobooks,Movies,TV}` on the laptop. Syncthing brings it to the
+  storage mount, and `drop-sort` (02:00) files it once it has fully arrived
+  (`services/syncthing.nix`): audiobooks into `spoken`, video into
+  `/mnt/music/video`. Music needs none of this: it goes into
+  `~/sync/music` directly. The drop folder itself sits on the storage
+  mount, so a
   big movie can't fill the VPS disk. The laptop empties its copy after 3
   days; its Filen app backs `~/drop` up.
 - **Video.** Jellyfin serves `/mnt/music/video/{Movies,TV,YouTube}` without
   transcoding: everything is H.265, which the phone and laptop play
   directly, and transcoding would swamp the CPU. Movies and TV arrive
   through the drop folder, or through a request (see Requests).
-- **Music.** Tagged and named in MusicBrainz Picard on the laptop, then
-  dropped: drop-sort puts it straight into the library and Navidrome finds it
-  within the hour (its own scan). AudioMuse analyses the
-  library and supplies Navidrome's "similar songs" through its plugin.
+- **Music.** No server: tagged and named in MusicBrainz Picard on the
+  laptop into `~/sync/music`, which Syncthing carries to the phone and
+  holds here as fox-red's encrypted copy of `~/sync`. Playback is local:
+  kew, mpv, the phone's player.
 - **Spoken.** Audiobookshelf downloads podcasts into the Storage Box's
   `spoken` folder and serves audiobooks from it.
 - **No Docker.** The few containers run under Podman with fully qualified
@@ -163,7 +165,7 @@ server (see [`modules/server/README.md`](../../modules/server/README.md)).
 | `hosts/fox-red/secrets/` | One encrypted file per secret |
 | `hosts/fox-red/.sops.yaml` | Which age keys can decrypt `secrets/` |
 | `modules/server/` | The shared base: SSH, hardening, Caddy, NetBird, Podman, backups, monitoring |
-| `modules/server/services/` | One file per service (Forgejo, blog, Miniflux, ntfy, the music stack, …) |
+| `modules/server/services/` | One file per service (Forgejo, blog, Miniflux, ntfy, …) |
 | `deploy.sh`, `secret.sh` (repo root) | Copy the repo to a server and rebuild there; add or replace a secret |
 
 ## Deploying
@@ -196,11 +198,8 @@ runs, so nothing lands that wasn't committed and tried first. To keep
 security fixes from being forgotten, the health check alerts once the
 deployed nixpkgs is more than 21 days old (`modules/server/monitoring.nix`).
 
-Two things update on their own schedule:
+One thing updates on its own schedule:
 
-- **Navidrome, AudioMuse and the AudioMuse plugin** update together on
-  Sundays (`music-stack-update`), because they have to stay on matching
-  versions. The nightly `similar-songs-check` alerts if an update breaks them.
 - **A new NixOS release** is a one-line change in `flake.nix`, every May and
   November. A release gets fixes for about a month after the next one ships
   (26.11 until the end of June 2027). The laptop's update check says when a
@@ -225,17 +224,16 @@ fox-red is ever reinstalled, its new host key must be added to `.sops.yaml`
 and the secrets re-encrypted (`sops updatekeys`) before the first deploy.
 
 Kept outside this repo, in a password manager: the age key, the SSH keys, the
-restic password, and `ND_PASSWORDENCRYPTIONKEY` (Navidrome's stored passwords
-are useless without it). arlo's login password is not backed up anywhere on the
+restic password. arlo's login password is not backed up anywhere on the
 server; after a bare-metal restore, reset it from the provider's console.
 
 ## Backups
 
 restic, nightly at 01:30 UTC, to the versioned Scaleway bucket
 `bagger-red`, keeping 7 daily, 4 weekly and 6 monthly snapshots. Databases are
-dumped first rather than copied live: Miniflux's Postgres, AudioMuse's
-Postgres, and the SQLite files of Navidrome,
-ntfy, Forgejo, MollySocket, Jellyfin, Sonarr, Radarr, Prowlarr and Seerr. Also backed up: Forgejo's whole state directory (repos,
+dumped first rather than copied live: Miniflux's Postgres, and the SQLite
+files of ntfy, Forgejo, MollySocket, Jellyfin, Sonarr, Radarr, Prowlarr and
+Seerr. Also backed up: Forgejo's whole state directory (repos,
 `app.ini`), Jellyfin's users, watch history and
 settings, the request apps' settings (so their web UI setup is never redone),
 the deployed copy of this repo, and the two
@@ -264,8 +262,8 @@ Everything alerts through ntfy:
   handshake in 5 minutes, a way out of `qbt` other than Mullvad, or its
   firewall rules missing. Each run also sends a `health` heartbeat
   to fox-green's Gatus, and each successful backup a `backup` heartbeat.
-- **Failures** of the backup, the monthly repository check, the blog build,
-  the drop sort, the music stack update and the similar-songs check.
+- **Failures** of the backup, the monthly repository check, the blog build
+  and the drop sort.
 - **Media:** Sonarr and Radarr post to the ntfy `media` topic (grabbed,
   imported, failed). A quiet alert means `qbt-mullvad-watch` switched to
   another Mullvad server because the current one stopped answering.
@@ -286,10 +284,8 @@ only for fox-green, in return. Who checks what is in
 | --- | --- |
 | 01:00 | Miniflux Postgres dump |
 | 01:30–01:50 | restic backup |
-| 02:00 | Drop folder sorted into music, audiobooks and video |
+| 02:00 | Drop folder sorted into audiobooks and video |
 | 03:30 | Audiobookshelf Audiobooks scan (set in its web UI) |
-| 05:30 | Similar-songs check |
-| Sun 06:00 | Navidrome + AudioMuse update |
 | 07:30 | YouTube channels downloaded |
 | 1st, 07:00 | Backup repository check |
 

@@ -75,8 +75,7 @@ in
         DOMAIN = "git.${domain}";
         ROOT_URL = "https://git.${domain}/";
         HTTP_ADDR = "127.0.0.1";
-        # 3001 gatus, 4533 navidrome, 8000 audiomuse, 8080 miniflux,
-        # 8090 ntfy. 3000 is the gap.
+        # 3001 gatus, 8080 miniflux, 8090 ntfy. 3000 is the gap.
         HTTP_PORT = 3000;
 
         # Host sshd, not the built-in server: 22 is already open and already
@@ -144,7 +143,7 @@ in
   # Git over HTTP makes an unauthenticated request
   # first and takes the 401 before retrying with credentials, so every
   # normal clone would feed a 401-counting jail and ban you. Exactly the
-  # ntfy and Navidrome problem. Nothing watches this namespace, hence
+  # ntfy problem. Nothing watches this namespace, hence
   # roll_keep 10 -- though a public forge fills it far faster than the
   # rest of these.
   #

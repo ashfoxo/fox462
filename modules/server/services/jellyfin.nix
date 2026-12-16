@@ -1,7 +1,8 @@
 # Jellyfin, movies and TV: https://jellyfin.<privateDomain>, over NetBird only.
-# Lives on fox-red; the video sits on the Storage Box next to the music
-# (/mnt/music, music.nix). Add the two libraries once in the web UI:
-# /mnt/music/video/Movies and /mnt/music/video/TV.
+# Lives on fox-red; the video sits on the Storage Box, mounted below at
+# /mnt/music (the same share also holds Audiobookshelf's spoken folder,
+# the drop folder and the torrent downloads). Add the two libraries once
+# in the web UI: /mnt/music/video/Movies and /mnt/music/video/TV.
 #
 # Everything is H.265 and the phone and laptop play it directly, so nothing
 # here transcodes. Keep it that way: transcoding would swamp fox-red's CPU.
@@ -197,4 +198,56 @@ in
 
   # Reached only through Caddy; 8096 stays closed in the firewall.
   fox.server.privateSites.jellyfin.upstream = "127.0.0.1:8096";
+
+  # The Storage Box: encrypted SMB. Group-writable, because Audiobookshelf
+  # saves podcast episodes on it, Syncthing writes the drop folder there,
+  # and the torrent downloads land on it. The uid/gid predate the music
+  # server that once owned this mount; the name stays so the group
+  # memberships elsewhere (spoken.nix, services/syncthing.nix) don't move.
+  fox.server.secretNames = [ "storagebox-creds" ];
+  fileSystems."/mnt/music" = {
+    device = "//u650931-sub1.your-storagebox.de/u650931-sub1";
+    fsType = "cifs";
+    options = [
+      "credentials=/run/secrets/storagebox-creds"
+      "vers=3.1.1"
+      "seal"
+      "cache=loose"
+      "uid=navidrome"
+      "gid=navidrome"
+      "file_mode=0664"
+      "dir_mode=0775"
+      "_netdev"
+      "nofail"
+    ];
+  };
+  users.groups.navidrome = { };
+  users.users.navidrome = {
+    isSystemUser = true;
+    group = "navidrome";
+  };
+
+  # The mount crosses the public internet, so it can arrive after boot;
+  # the units that assert on it (here and spoken.nix) stay down until it
+  # does. Only acts when the mount is present, so it cannot mask an outage.
+  systemd.services.media-mount-retry = {
+    description = "Restart the media services if the Storage Box mount arrived after boot";
+    path = [ pkgs.util-linux pkgs.systemd ];
+    serviceConfig.Type = "oneshot";
+    script = ''
+      mountpoint -q /mnt/music || exit 0
+      systemctl is-active --quiet jellyfin || systemctl restart jellyfin
+      ${lib.optionalString config.services.audiobookshelf.enable ''
+        systemctl is-active --quiet audiobookshelf || systemctl restart audiobookshelf
+      ''}
+      exit 0
+    '';
+  };
+  systemd.timers.media-mount-retry = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnBootSec = "5min";
+      OnUnitActiveSec = "15min";
+    };
+  };
 }

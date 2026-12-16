@@ -1,6 +1,6 @@
 // Dropdown for Docs: the notes that changed since you last copied them, by
 // title. Clicking one copies its Markdown; paste it over the note with the
-// same title in Standard Notes.
+// same title in Obsidian.
 import QtQuick
 import Quickshell
 

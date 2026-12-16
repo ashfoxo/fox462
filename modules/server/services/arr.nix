@@ -30,7 +30,7 @@ let
   };
 in
 {
-  # In the navidrome group: the share is group-writable (music.nix).
+  # In the navidrome group: the share is group-writable (jellyfin.nix).
   services.sonarr = {
     enable = true;
     group = "navidrome";

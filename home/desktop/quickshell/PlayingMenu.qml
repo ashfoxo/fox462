@@ -1,6 +1,6 @@
 // Now playing dropdown: each player here (cover, title, artist · player,
 // previous and next, play-pause on the icon, seekable progress), then what's
-// playing on your other devices (Navidrome, Audiobookshelf, Jellyfin), read-only.
+// playing on your other devices (Audiobookshelf, Jellyfin), read-only.
 // The little bars bounce while a track plays.
 import QtQuick
 

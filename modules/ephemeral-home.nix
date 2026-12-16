@@ -8,7 +8,7 @@ let
   directories = [
     # --- Your files ---
     "Documents" "Downloads" "Pictures" "Videos" "media" "working"
-    # Not Music: the library is on fox-red (Navidrome); ~/Music is RAM-only scratch.
+    # Not Music: the library is in ~/sync/music; ~/Music is RAM-only scratch.
     "fox-den"           # this repo's checkout
     "fox-selfcare"
     "sync"              # synced to every device by Syncthing (home/desktop/syncthing.nix)
@@ -30,7 +30,7 @@ let
     # --- Unsandboxed apps: logins and settings ---
     ".mozilla"                               # the clean Firefox
     ".config/Bitwarden"
-    ".config/Standard Notes"
+    ".config/obsidian"
     # --- Chat (apps.nix): a TUI client's state is its login ---
     ".config/tg"                               # Telegram session
     ".config/discordo"                         # Discord: its config holds the login token
@@ -45,7 +45,8 @@ let
     ".config/libreoffice"
     ".config/darktable"
     ".local/share/kdenlive"
-    ".config/feishin"
+    ".config/kew"                           # kew player: config and themes
+    ".local/state/kew"                      # kew player: library database, in-app settings
     ".local/share/jellyfin-desktop"          # Jellyfin app: server, login and settings
     ".config/MusicBrainz"                    # Picard's settings (naming script, move-to folder)
     ".local/share/health"                    # the map of your activity area (health-map)
