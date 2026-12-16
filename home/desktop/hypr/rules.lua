@@ -38,12 +38,13 @@ end
 
 for _, s in ipairs(require("arlo.scratchpads")) do
     hl.window_rule({
-        name      = "scratch-" .. s.name,
-        match     = { class = s.class, title = s.title },
-        workspace = "special:" .. s.name .. " silent",
-        float     = true,
-        size      = ("monitor_w*%s monitor_h*%s"):format(s.size or 0.75, s.size or 0.75),
-        center    = true,
+          name           = "scratch-" .. s.name,
+          match          = { class = s.class, title = s.title },
+          workspace      = "special:" .. s.name .. " silent",
+          float          = true,
+          size           = ("monitor_w*%s monitor_h*%s"):format(s.size or 0.75, s.size or 0.75),
+          center         = true,
+          suppress_event = "maximize fullscreen",   -- Electron apps (Obsidian) ask to maximize/fullscreen over the pad's size
     })
 end
 
