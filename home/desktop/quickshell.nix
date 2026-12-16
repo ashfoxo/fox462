@@ -85,7 +85,7 @@ let
     updateCommands = [
       { label = "update laptop"; cmd = ''cd ~/fox-den && nix flake update && sudo nixos-rebuild boot --flake .#fox-amber && git commit -m "flake: update inputs" -m "$(nix store diff-closures /run/current-system /nix/var/nix/profiles/system | grep '→')" -- flake.lock''; }
     ] ++ map (host: { label = "deploy ${host}"; cmd = "cd ~/fox-den && ./deploy.sh ${host} switch"; })
-      [ "fox-red" "fox-green" "fox-copper" ];
+      [ "fox-red" "fox-green" ];
 
     # Sizes. The font, gaps and dropdowns are proportioned for a 30px bar;
     # if you change the height, change the font size by about the same ratio.

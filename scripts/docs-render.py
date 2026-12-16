@@ -19,7 +19,6 @@ DESCRIPTIONS = {
     "fox-amber": "laptop (Dell Latitude); hostName workstation",
     "fox-red": "main server: the services",
     "fox-green": "US VPS: watches fox-red, phone exit nodes, Syncthing relay",
-    "fox-copper": "spare laptop at home: DVD ripping (being retired)",
     "arlofox.net": "blog (Astro, static)",
     "git.arlofox.net": "Forgejo",
     "ntfy.emberfox.net": "ntfy push notifications",

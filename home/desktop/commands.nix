@@ -10,8 +10,6 @@ let
     text = ''
       # shellcheck disable=SC2088  # the ~ is for the terminal you paste into
       pick=$(printf '%s\n' \
-        "copper pull" \
-        "copper done" \
         "sudo yubikey-away" \
         "cd ~/drop && push" \
         "sudo wifi-to-host" \

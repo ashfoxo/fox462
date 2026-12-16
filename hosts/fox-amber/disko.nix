@@ -11,10 +11,10 @@
 #      boot.initrd.luks.devices entries (disko generates them), but keep
 #      neededForBoot below.
 #   3. Boot the NixOS installer on fox-amber, clone the repo, put the
-#      passphrase in /tmp/disk.key, then run disko and nixos-install as in
-#      hosts/fox-copper/README.md, "Reinstalling" (with .#fox-amber; the
-#      secrets key goes to /mnt/persist/var/lib/sops-nix/secrets_ed25519
-#      instead of the SSH host key). Then restore /persist from restic (the
+#      passphrase in /tmp/disk.key, then run disko and nixos-install with
+#      .#fox-amber (the secrets key goes to
+#      /mnt/persist/var/lib/sops-nix/secrets_ed25519 instead of the SSH
+#      host key). Then restore /persist from restic (the
 #      backup has only /persist) and re-enroll the
 #      FIDO2 keys (boot.nix).
 let

@@ -15,7 +15,6 @@
     ./displays.nix   # Super + Shift + P: pick the main display
     ./commands.nix   # Super + K: copy a command you run by hand
     ./health         # `health`: Gadgetbridge data as charts, no server
-    ./copper.nix     # `copper pull` / `copper done`: fox-copper's DVD rips into Filen
     ./push.nix       # `push`: copy ~/drop to Filen with rclone, at full speed
     ./episode.nix    # `episode FILE.txt`: walk-episode script → audio → Audiobookshelf
   ];

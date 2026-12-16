@@ -13,7 +13,6 @@ let
     "fox-selfcare"
     "sync"              # synced to every device by Syncthing (home/desktop/syncthing.nix)
     "drop"              # new media for fox-red; empties itself (home/desktop/syncthing.nix)
-    "copper"            # fox-copper's rips on their way to Filen (home/desktop/copper.nix)
     "torrents"          # qBittorrent downloads
     "sandbox_folders"   # the shared folder of each sandboxed app
     ".password-store"   # pass

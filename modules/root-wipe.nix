@@ -1,5 +1,5 @@
-# The root wipe, shared by every host with impermanence (fox-amber,
-# fox-copper): @root is recreated empty every boot, and only what a host lists
+# The root wipe, shared by every host with impermanence (fox-amber): @root is
+# recreated empty every boot, and only what a host lists
 # under environment.persistence."/persist" survives. Each host lists its own.
 #
 # Needs: the systemd initrd (the only one since 26.11), a LUKS device named

@@ -8,8 +8,8 @@
     # newer release exists (modules/services/auto-update.nix).
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
-    # Only for packages that should run ahead of the stable release (NetBird,
-    # MakeMKV). Nothing else follows it, and the system itself stays on stable.
+    # Only for packages that should run ahead of the stable release (NetBird).
+    # Nothing else follows it, and the system itself stays on stable.
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     home-manager = {
@@ -77,7 +77,6 @@
         fox-amber   = mkHost "fox-amber";     # laptop (hostName: workstation)
         fox-red     = mkHost "fox-red";       # server (VPS)
         fox-green   = mkHost "fox-green";     # server (US VPS): watches fox-red, exit nodes
-        fox-copper  = mkHost "fox-copper";    # server (spare laptop at home, bare metal)
       };
 
       # nix flake check: shellcheck the standalone scripts and run their tests.
@@ -88,7 +87,6 @@
           { nativeBuildInputs = with nixpkgs.legacyPackages.x86_64-linux; [ shellcheck (python3.withPackages (p: [ p.pyyaml ])) ]; } ''
             cd ${./.}
             shellcheck -S warning *.sh scripts/*.sh
-            bash scripts/dvd-classify-test.sh
             bash scripts/waypipe-gate-test.sh
             bash scripts/vm-clip-test.sh
             bash scripts/docs-render-test.sh

@@ -7,8 +7,7 @@
 # here transcodes. Keep it that way: transcoding would swamp fox-red's CPU.
 #
 # New video comes in through the drop folder (~/drop/{Movies,TV},
-# server/services/syncthing.nix), including fox-copper's encodes (`copper
-# pull` on the laptop puts them there). This server holds no Filen login.
+# server/services/syncthing.nix). This server holds no Filen login.
 { config, lib, pkgs, ... }:
 let
   # Web UI colours from lib/palette.nix, laid over Jellyfin's built-in Dark

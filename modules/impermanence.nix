@@ -1,5 +1,5 @@
 {
-  # The wipe itself is in root-wipe.nix (shared with fox-copper); this is
+  # The wipe itself is in root-wipe.nix; this is
   # what the personal machines keep.
   imports = [ ./root-wipe.nix ];
 

@@ -21,7 +21,7 @@ let
       remote=''${PUSH_REMOTE:-filen}
 
       # Filen is faster with one connection per transfer than with all of them
-      # multiplexed over HTTP/2 (same as scripts/media-encode.sh).
+      # multiplexed over HTTP/2.
       export RCLONE_DISABLE_HTTP2=true
 
       here=$(realpath -m "$PWD")

@@ -72,8 +72,7 @@ The music, audiobooks and video all live on the storage mount, mounted at
 - **Video.** Jellyfin serves `/mnt/music/video/{Movies,TV,YouTube}` without
   transcoding: everything is H.265, which the phone and laptop play
   directly, and transcoding would swamp the CPU. Movies and TV arrive
-  through the drop folder, DVD rips included (`copper pull` on the laptop
-  puts fox-copper's encodes there), or through a request (see Requests).
+  through the drop folder, or through a request (see Requests).
 - **Music.** Tagged and named in MusicBrainz Picard on the laptop, then
   dropped: drop-sort puts it straight into the library and Navidrome finds it
   within the hour (its own scan). AudioMuse analyses the
