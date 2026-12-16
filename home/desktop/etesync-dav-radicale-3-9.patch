@@ -1,0 +1,119 @@
+# etesync-dav 0.35.1 with radicale 3.9. Carries, on top of nixpkgs' patch:
+# the AUR's 3.5.5/3.5.10/3.9 signature fixes, the write-path acquire_lock fix,
+# and upstream PR #373 (radicale 3.8 semantics: NS:tag meta names, real
+# item dates). 0.37+ needs python < 3.14, so no version bump yet.
+# Pinned to radicale 3.9.3, so no version gates.
+--- a/etesync_dav/radicale_main/server.py
++++ b/etesync_dav/radicale_main/server.py
+@@ -53,12 +53,12 @@ elif os.name == "nt":
+ 
+ 
+ class MyApplication(Application):
+-    def do_POST(self, environ, base_prefix, path, user):
++    def do_POST(self, environ, base_prefix, path, user, *args, **kwargs):
+         """Manage POST request."""
+         # Dispatch .web URL to web module
+         if path == "/.web" or path.startswith("/.web/"):
+-            return self._web.post(environ, base_prefix, path, user)
++            return self._web.post(environ, base_prefix, path, user, *args, **kwargs)
+ 
+-        return super().do_POST(environ, base_prefix, path, user)
++        return super().do_POST(environ, base_prefix, path, user, *args, **kwargs)
+ 
+ 
+ def format_address(address):
+--- a/etesync_dav/radicale/web.py
++++ b/etesync_dav/radicale/web.py
+@@ -28,11 +28,12 @@
+         if has_ssl():
+             environ["wsgi.url_scheme"] = "https"
+         body = list(app(environ, start_response))[0]
+         ret_response.append(body)
++        ret_response.append(None)  # xml_request field (radicale >= 3.5.10)
+         return tuple(ret_response)
+ 
+-    def get(self, environ, base_prefix, path, user):
++    def get(self, environ, base_prefix, path, user, *args, **kwargs):
+         return self._call(environ, base_prefix, path, user)
+ 
+-    def post(self, environ, base_prefix, path, user):
++    def post(self, environ, base_prefix, path, user, *args, **kwargs):
+         return self._call(environ, base_prefix, path, user)
+--- a/etesync_dav/radicale/rights.py
++++ b/etesync_dav/radicale/rights.py
+@@ -19,7 +19,7 @@
+ 
+ 
+ class Rights(rights.BaseRights):
+-    def authorization(self, user, path):
++    def authorization(self, user, user_groups, path):
+         if not user:
+             return ""
+ 
+--- a/etesync_dav/radicale/storage.py
++++ b/etesync_dav/radicale/storage.py
+@@ -421,6 +421,7 @@
+             href_mapper = HrefMapper(content=etesync_item._cache_obj, href=href)
+             href_mapper.save(force_insert=True)
+ 
+-        return self._get(href)
++        uploaded = self._get(href)
++        return (uploaded, uploaded.etag)  # radicale >= 3.5.5 expects (item, etag)
+ 
+     def delete(self, href=None):
+         """Delete an item.
+@@ -455,6 +456,6 @@
+         raise NotImplementedError
+ 
+     @contextmanager
+-    def acquire_lock(self, mode, user=None):
++    def acquire_lock(self, mode, user=None, path=None):
+         """Set a context manager to lock the whole storage.
+ 
+         ``mode`` must either be "r" for shared access or "w" for exclusive
+--- a/etesync_dav/radicale/storage_etebase_collection.py
++++ b/etesync_dav/radicale/storage_etebase_collection.py
+@@ -1,4 +1,5 @@
+ import re
++from email.utils import formatdate
+ 
+ import vobject
+ from radicale import pathutils
+@@ -286,6 +287,12 @@
+                     item.contents["version"][0].value = "3.0"
+         except Exception as e:
+             raise RuntimeError("Failed to parse item %r in %r" % (href, self.path)) from e
+-        last_modified = ""
++        # radicale 3.8 asserts a non-empty Last-Modified in GET: the etebase
++        # item's mtime as an HTTP date, or now.
++        try:
++            mtime = etesync_item.meta.get("mtime")
++        except Exception:
++            mtime = None
++        last_modified = formatdate(mtime / 1000 if mtime else None, usegmt=True)
+ 
+         return EteSyncItem(
+@@ -294,6 +300,7 @@
+             href_mapper = HrefMapper(content=etesync_item.cache_item, href=href)
+             href_mapper.save(force_insert=True)
+ 
+-        return self._get(href)
++        uploaded = self._get(href)
++        return (uploaded, uploaded.etag)  # radicale >= 3.5.5 expects (item, etag)
+ 
+     def delete(self, href=None):
+         """Delete an item.
+@@ -329,7 +337,12 @@
+             ret = {}
+             meta = self.collection.meta
+             for key in meta.keys():
+-                ret[key] = self.meta_mappings.map_get(meta, key)[1]
++                # radicale 3.8 passes every key here to xmlutils.make_clark,
++                # which needs "NS:tag": return only mapped DAV names.
++                dav_key = self.meta_mappings._mapping_get(key)[0]
++                if ":" not in dav_key:
++                    continue
++                ret[dav_key] = self.meta_mappings.map_get(meta, dav_key)[1]
+             return ret
+         else:
+             meta = self.collection.meta

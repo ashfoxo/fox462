@@ -30,6 +30,8 @@
     cmd = "ghostty --class=dev.arlo.files --gtk-single-instance=false -e yazi"; }
   { name = "top";   key = "P"; class = "^dev\\.arlo\\.top$"; size = 0.9;
     cmd = "ghostty --class=dev.arlo.top --gtk-single-instance=false -e btop"; }
+  { name = "cal";   key = "A"; class = "^dev\\.arlo\\.cal$";
+    cmd = "ghostty --class=dev.arlo.cal --gtk-single-instance=false -e ikhal"; }
   { name = "torrent"; key = "D"; class = "^org\\.qbittorrent\\.qBittorrent$"; cmd = "vm-open torrent 7 qbittorrent"; }  # the torrent VM
   # Tuta web app (webapps.nix), matched on its site.
   { name = "mail"; key = "T"; class = ".*app\\.tuta\\.com.*"; cmd = "webapp-tuta"; }

@@ -65,8 +65,8 @@ let
     ".local/state/fox-displays"              # the main display picked with Super + Shift + P (lib/displays.nix)
     # --- Calendar (calendar.nix) ---
     ".config/etesync-dav" ".local/share/etesync-dav"   # the DAV bridge's login and cache
-    ".config/akonadi" ".local/share/akonadi"           # akonadi: the CalDAV account and event cache
-    ".config/merkuro"
+    ".local/share/calendars" ".local/state/vdirsyncer" # the vdir and its sync state; khal reads the vdir
+    ".local/share/khal" 
   ];
 
   files = [ ".gitconfig" ];
