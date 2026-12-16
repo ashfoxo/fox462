@@ -13,12 +13,8 @@
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     home-manager = {
-      # Must match the nixpkgs release. master tracks unstable and will not
-      # evaluate cleanly against a stable nixpkgs, EXCEPT right after a
-      # release: master still says 26.11 because release-26.11 isn't branched
-      # yet (checked 2026-11-28). shortcut: switch this to
-      # .../home-manager/release-26.11 once that branch exists.
-      url = "github:nix-community/home-manager";
+      # Must match the nixpkgs release.
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
