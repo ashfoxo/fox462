@@ -25,7 +25,7 @@
   { name = "vault"; key = "B"; class = "^bitwarden$"; cmd = "bitwarden"; autostart = true; }
   { name = "music"; key = "M"; class = "^dev\\.arlo\\.music$";
     cmd = "ghostty --class=dev.arlo.music --gtk-single-instance=false -e kew"; }
-  { name = "notes"; key = "N"; class = "^obsidian$"; cmd = "obsidian"; autostart = true; }
+  { name = "notes"; key = "N"; class = "^md\\.obsidian\\.Obsidian$"; cmd = "obsidian"; autostart = true; }
   { name = "files"; key = "E"; class = "^dev\\.arlo\\.files$";
     cmd = "ghostty --class=dev.arlo.files --gtk-single-instance=false -e yazi"; }
   { name = "top";   key = "P"; class = "^dev\\.arlo\\.top$"; size = 0.9;
