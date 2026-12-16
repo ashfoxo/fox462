@@ -1,6 +1,7 @@
 {
   imports = [
     ./apps.nix
+    ./calendar.nix
     ./dev.nix
     ./hyprland.nix   # compositor; Lua config lives in ./hypr/
     ./helpers.nix    # idle, wallpaper, launcher, automount
@@ -11,7 +12,7 @@
     ./defaults.nix   # default apps (what opens links and files)
     ./theme.nix      # GTK, Qt and cursor look
     ./filen.nix
-    ./syncthing.nix  # Minecraft instances, synced over NetBird
+    ./syncthing.nix
     ./displays.nix   # Super + Shift + P: pick the main display
     ./commands.nix   # Super + K: copy a command you run by hand
     ./health         # `health`: Gadgetbridge data as charts, no server

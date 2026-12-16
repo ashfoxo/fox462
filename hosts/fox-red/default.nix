@@ -11,6 +11,7 @@
     ../../modules/server
 
     ../../modules/server/services/blog.nix
+    ../../modules/server/services/etebase.nix
     ../../modules/server/services/forgejo.nix
     ../../modules/server/services/gatus.nix
     ../../modules/server/services/jellyfin.nix

@@ -63,6 +63,10 @@ let
     ".config/syncthing" ".local/state/syncthing"
     ".config/helix"
     ".local/state/fox-displays"              # the main display picked with Super + Shift + P (lib/displays.nix)
+    # --- Calendar (calendar.nix) ---
+    ".config/etesync-dav" ".local/share/etesync-dav"   # the DAV bridge's login and cache
+    ".config/akonadi" ".local/share/akonadi"           # akonadi: the CalDAV account and event cache
+    ".config/merkuro"
   ];
 
   files = [ ".gitconfig" ];
